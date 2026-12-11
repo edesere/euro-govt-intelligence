@@ -1,4 +1,4 @@
-Execution du 11/12/2026 16:08 - python 3.11.18
+Execution du 11/12/2026 17:01 - python 3.11.18
 
 ==============================================================================
 TESTS RENDEMENTS (HORS LIGNE)   (tests/test_yields.py)
@@ -358,4 +358,4 @@ RESUME
   [OK] etape 4 : modeles walk-forward  (code 0)
   [OK] etape 5 : SHAP et coefficients  (code 0)
 
-Journal : /home/runner/work/euro-govt-intelligence/euro-govt-intelligence/logs/run_20261211_1608.log
+Journal : /home/runner/work/euro-govt-intelligence/euro-govt-intelligence/logs/run_20261211_1701.log
