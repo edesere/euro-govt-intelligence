@@ -1,0 +1,53 @@
+"""
+Lanceur unique : exécute les tests hors ligne, la vérification des sources, puis les trois étapes du pipeline,
+et écrit TOUT l'affichage dans logs/run_AAAAMMJJ_HHMM.log.
+
+Usage (depuis la racine du projet) :  python pipeline/run_checks.py
+Ensuite : colle-moi le contenu du fichier .log (ou envoie-le en pièce jointe).
+Chaque étape tourne même si une précédente échoue : un ECHEC est une information, pas une panne du projet.
+"""
+import os
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+LOG_DIR = ROOT / "logs"
+LOG_DIR.mkdir(exist_ok=True)
+log_path = LOG_DIR / f"run_{datetime.now():%Y%m%d_%H%M}.log"
+
+STEPS = [
+    ("tests rendements (hors ligne)", ["tests/test_yields.py"]),
+    ("tests macro et stress (hors ligne)", ["tests/test_macro_stress.py"]),
+    ("verification de toutes les sources", ["pipeline/verify_all.py"]),
+    ("etape 1 : rendements et spreads", ["pipeline/fetch_yields.py"]),
+    ("etape 2 : macro avec decalages de publication", ["pipeline/fetch_macro.py"]),
+    ("etape 3 : indice de stress", ["pipeline/fetch_stress.py"]),
+]
+
+env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
+results = []
+with open(log_path, "w", encoding="utf-8") as log:
+    def out(text=""):
+        print(text)
+        log.write(text + "\n")
+        log.flush()
+
+    out(f"Execution du {datetime.now():%d/%m/%Y %H:%M} - python {sys.version.split()[0]}")
+    for title, args in STEPS:
+        out("\n" + "=" * 78 + f"\n{title.upper()}   ({' '.join(args)})\n" + "=" * 78)
+        try:
+            p = subprocess.run([sys.executable, *args], cwd=ROOT, env=env, capture_output=True,
+                               text=True, encoding="utf-8", errors="replace", timeout=900)
+            out(p.stdout.rstrip())
+            if p.stderr.strip():
+                out("--- erreurs ---\n" + p.stderr.rstrip())
+            results.append((title, p.returncode))
+        except subprocess.TimeoutExpired:
+            out("ARRET : plus de 15 minutes.")
+            results.append((title, "timeout"))
+    out("\n" + "=" * 78 + "\nRESUME\n" + "=" * 78)
+    for title, rc in results:
+        out(f"  [{'OK' if rc == 0 else 'ECHEC'}] {title}  (code {rc})")
+    out(f"\nJournal : {log_path}")
