@@ -142,8 +142,13 @@ st.title("Euro Govt Intelligence")
 st.markdown(f"##### Le spread {NAMES[country].split(' ')[0]}–Allemagne est-il justifié par les fondamentaux ? "
             f"· analyse de **{fr(t)}**")
 
-tab1, tab2, tab3, tab4, tab5 = st.tabs(["📊 Analyse", "🔍 Pourquoi cet écart ?", "✅ Peut-on se fier au modèle ?",
-                                         "🧭 Ce qui fait bouger les spreads", "📖 Méthode et glossaire"])
+ecb = read(PROC / "ecb_sentiment_monthly.csv", parse_dates=["month"])
+spc = read(PROC / "ecb_speeches_scored.csv", parse_dates=["date"])
+ecbA = read(RES / "ecb_tests.csv")
+ecbB = read(RES / "ecb_residual_corr.csv")
+
+tab1, tab2, tab3, tab4, tab6, tab5 = st.tabs(["📊 Analyse", "🔍 Pourquoi cet écart ?", "✅ Peut-on se fier au modèle ?",
+                                               "🧭 Ce qui fait bouger les spreads", "🏛️ Ton de la BCE", "📖 Méthode et glossaire"])
 
 # ================================================================= 1. ANALYSE
 with tab1:
@@ -320,6 +325,76 @@ with tab4:
             e = enet.copy()
             e["variable"] = e["variable"].map(lambda v: LABELS.get(v, v.replace("pays_", "Niveau moyen ")))
             st.dataframe(e.round(2), width="stretch")
+
+# ================================================================= 6. BCE
+with tab6:
+    st.markdown("### Le ton de la BCE : plutôt « faucon » ou « colombe » ?")
+    st.markdown("On lit les discours publics des membres de la BCE et on compte des **expressions de politique monétaire**. "
+                "🦅 **Faucon** = message de resserrement (« raise interest rates », « inflationary pressures »). "
+                "🕊️ **Colombe** = message de soutien (« accommodative », « downside risks »). "
+                "Une négation inverse le sens (« not accommodative » compte comme faucon) et les mots d'humeur (« I am not happy ») sont ignorés.")
+    if ecb is None or spc is None:
+        st.info("L'indice sera disponible après la prochaine exécution du pipeline.")
+    else:
+        E = ecb.set_index("month")["hawk_net_3m"].dropna()
+        mu, sg = E.mean(), E.std()
+        Et = E[E.index <= t]
+        cur = Et.iloc[-1] if len(Et) else np.nan
+        if not np.isnan(cur):
+            zc = (cur - mu) / sg
+            lab = "🦅 plutôt faucon" if zc > 0.5 else ("🕊️ plutôt colombe" if zc < -0.5 else "⚖️ neutre")
+            c1, c2 = st.columns([1, 2])
+            c1.metric(f"Ton en {fr(Et.index[-1])}", lab, help="Moyenne sur 3 mois, comparée à la moyenne depuis 1999.")
+            c2.markdown(f"Indice **{cur:+.2f}** (de −1 très colombe à +1 très faucon), contre une moyenne de {mu:+.2f} depuis 1999. "
+                        f"{'La BCE parle plus durement qu’à l’habitude : elle insiste sur le risque d’inflation.' if zc > 0.5 else ('La BCE parle plus doucement qu’à l’habitude : elle insiste sur le soutien à l’économie.' if zc < -0.5 else 'Le ton est proche de sa moyenne historique.')}")
+        figE = go.Figure()
+        figE.add_trace(go.Scatter(x=E.index, y=E.values, line=dict(color=FONT, width=2), name="Indice (moyenne 3 mois)",
+                                  hovertemplate="%{y:+.2f}"))
+        figE.add_hline(y=mu, line=dict(color="#888888", dash="dot", width=1))
+        for a, b, name in [("2011-03-01", "2011-07-31", "Hausses 2011"), ("2012-07-01", "2012-10-31", "Whatever it takes"),
+                           ("2015-01-01", "2016-06-30", "QE"), ("2022-06-01", "2023-09-30", "Resserrement 2022-23")]:
+            figE.add_vrect(x0=a, x1=b, fillcolor="rgba(128,128,128,0.13)", line_width=0)
+            figE.add_annotation(x=a, y=1.0, yref="y domain", text=name, showarrow=False, xanchor="left", yanchor="top",
+                                font=dict(size=10, color="#888888"))
+        figE.add_vline(x=t, line=dict(color="#257de0", width=1.5, dash="dot"))
+        base_layout(figE, 330)
+        figE.update_layout(showlegend=False, yaxis_title="← colombe · faucon →")
+        st.plotly_chart(figE, width="stretch")
+        st.caption("Pointillé gris : moyenne depuis 1999. Zones grises : épisodes connus qui servent de contrôle (l'indice doit y être du bon côté).")
+
+        st.markdown("#### Les derniers discours")
+        last = spc[spc.date <= t + pd.offsets.MonthEnd(0)].head(8)
+        for _, r in last.iterrows():
+            if pd.isna(r.net):
+                badge = "➖ peu d'expressions repérées"
+            else:
+                badge = "🦅 faucon" if r.net > 0.25 else ("🕊️ colombe" if r.net < -0.25 else "⚖️ neutre")
+                badge += f" ({r.net:+.2f})"
+            st.markdown(f"**{r.date:%d/%m/%Y}** · {r.speakers} : *{r.title}*  \n{badge} · expressions : {r.top_terms if isinstance(r.top_terms, str) else '—'}")
+
+        st.markdown("#### Cela change-t-il quelque chose pour les spreads ?")
+        if ecbA is not None and ecbB is not None:
+            rA = ecbA[(ecbA.periode == "full") & (ecbA.modele == best)].iloc[0]
+            rB = ecbB[ecbB.pays == "tous"].iloc[0]
+            if rA.distinct_du_hasard == 1:
+                st.success(f"**Test A (aide à expliquer le niveau du spread) :** ajouter le ton de la BCE réduit l'erreur de {MODEL_NAME} de "
+                           f"**{rA.gain_pct:.1f} %**, plus que les {rA.placebo_max_pct:.1f} % du meilleur des essais « au hasard ». Un signal, à prendre avec prudence.")
+            else:
+                st.warning(f"**Test A (aide à expliquer le niveau du spread) :** ajouter le ton de la BCE change l'erreur de {MODEL_NAME} de "
+                           f"{rA.gain_pct:+.1f} %, **pas mieux qu'un indice tiré au hasard** ({rA.placebo_max_pct:+.1f} % au mieux). Pas de preuve d'un effet.")
+            if rB.ic95_bas <= 0 <= rB.ic95_haut:
+                st.warning(f"**Test B (explique l'écart avec la fair value) :** corrélation de {rB.corr_residu:+.2f} entre le ton et l'écart, "
+                           "mais l'intervalle de confiance inclut 0 : **rien de distinguable du hasard**.")
+            else:
+                st.success(f"**Test B (explique l'écart avec la fair value) :** corrélation de {rB.corr_residu:+.2f} entre le ton et l'écart "
+                           f"(intervalle de confiance {rB.ic95_bas:+.2f} à {rB.ic95_haut:+.2f}, hors de 0).")
+            st.caption("Le « test au hasard » rejoue le même modèle avec l'indice décalé d'une durée aléatoire : même allure, mais aucun lien réel avec les spreads. "
+                       "Une corrélation n'est pas une causalité : la BCE peut aussi réagir aux spreads.")
+        with st.expander("Limites de cet indicateur"):
+            st.markdown("- C'est un **compteur d'expressions**, pas une vraie compréhension du texte : il ne détecte ni l'ironie ni les nuances.\n"
+                        "- Il compte ce qui est dit, pas ce qui est décidé (les décisions de taux ont leur propre effet).\n"
+                        "- Les discours sont irréguliers : certains mois en ont très peu, le ton est alors reporté du mois précédent.\n"
+                        "- Indicateur **exploratoire**, à ne pas lire comme un résultat solide.")
 
 # ================================================================= 5. METHODE
 with tab5:

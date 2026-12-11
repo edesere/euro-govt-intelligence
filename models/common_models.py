@@ -26,7 +26,7 @@ def month_start(idx):
     return pd.DatetimeIndex(idx).to_period("M").to_timestamp()
 
 
-def load_panel(stress_col: str = STRESS_COL, start: str = "1999-01-01") -> pd.DataFrame:
+def load_panel(stress_col: str = STRESS_COL, start: str = "1999-01-01", with_ecb: bool = False) -> pd.DataFrame:
     """Panel long : une ligne par (mois, pays). Cible = spread (pb) ; variables = ecarts pays - Allemagne
     (deja decales selon les dates de publication) + indice de stress (hors prime souveraine)."""
     y = _read("yields_monthly.csv")
@@ -41,6 +41,10 @@ def load_panel(stress_col: str = STRESS_COL, start: str = "1999-01-01") -> pd.Da
         X.columns = [re.sub(rf"_{c}$", "", col) for col in dcols]      # d_hicp_yoy, d_unemp, ...
         X["stress"] = s[stress_col] if stress_col in s else np.nan
         X["stress_display"] = s[STRESS_DISPLAY] if STRESS_DISPLAY in s else np.nan
+        if with_ecb:
+            e = _read("ecb_sentiment_monthly.csv")
+            e.index = month_start(e.index)
+            X["hawk"] = e["hawk_net_3m"]          # meme valeur pour les trois pays
         X["spread"] = y[f"s_{c}"]
         X["country"] = c
         rows.append(X)
@@ -51,7 +55,7 @@ def load_panel(stress_col: str = STRESS_COL, start: str = "1999-01-01") -> pd.Da
 
 
 def feature_cols(P: pd.DataFrame):
-    return [c for c in P.columns if c.startswith("d_") or c == "stress"]
+    return [c for c in P.columns if c.startswith("d_") or c in ("stress", "hawk")]
 
 
 def design(P: pd.DataFrame, feats):
