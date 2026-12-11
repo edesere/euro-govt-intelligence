@@ -24,6 +24,9 @@ STEPS = [
     ("etape 1 : rendements et spreads", ["pipeline/fetch_yields.py"]),
     ("etape 2 : macro avec decalages de publication", ["pipeline/fetch_macro.py"]),
     ("etape 3 : indice de stress", ["pipeline/fetch_stress.py"]),
+    ("tests modeles (hors ligne)", ["tests/test_models.py"]),
+    ("etape 4 : modeles walk-forward", ["models/walkforward.py"]),
+    ("etape 5 : SHAP et coefficients", ["models/explain.py"]),
 ]
 
 env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
