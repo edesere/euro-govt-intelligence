@@ -51,3 +51,5 @@ with open(log_path, "w", encoding="utf-8") as log:
     for title, rc in results:
         out(f"  [{'OK' if rc == 0 else 'ECHEC'}] {title}  (code {rc})")
     out(f"\nJournal : {log_path}")
+
+(LOG_DIR / "last_run.log").write_text(log_path.read_text(encoding="utf-8"), encoding="utf-8")

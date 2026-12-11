@@ -1,9 +1,9 @@
 data/raw/*
-data/processed/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 logs/*
 !logs/.gitkeep
+!logs/last_run.log
 __pycache__/
 .ipynb_checkpoints/
 .venv/

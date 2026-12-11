@@ -7,4 +7,3 @@ xgboost>=2.0
 shap>=0.44
 matplotlib>=3.7
 streamlit>=1.30
-truststore
