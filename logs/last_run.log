@@ -1,4 +1,4 @@
-Execution du 11/12/2026 15:54 - python 3.11.18
+Execution du 11/12/2026 16:08 - python 3.11.18
 
 ==============================================================================
 TESTS RENDEMENTS (HORS LIGNE)   (tests/test_yields.py)
@@ -282,6 +282,70 @@ Alertes : aucune
 Ecrit : data/processed/stress_daily.csv, stress_monthly.csv, ciss_series_map.csv, stress_meta.json
 
 ==============================================================================
+TESTS MODELES (HORS LIGNE)   (tests/test_models.py)
+==============================================================================
+ok  - variables detectees : ['d_unemp', 'd_hicp_yoy', 'stress']
+ok  - 3 pays x mois
+ok  - premiere prediction apres 120 mois d'apprentissage
+ok  - Elastic Net raisonnable (rmse 3.1)
+ok  - aucun look-ahead : predictions passees inchangees si le futur change
+
+Tous les tests passent.
+
+==============================================================================
+ETAPE 4 : MODELES WALK-FORWARD   (models/walkforward.py)
+==============================================================================
+Panel : 1005 lignes, 1999-01 -> 2026-11, variables : ['d_debt_a', 'd_debt_q', 'd_deficit_a', 'd_esi', 'd_gdp_qoq', 'd_hicp_yoy', 'd_ip_yoy', 'd_unemp', 'stress']
+Valeurs manquantes (%) : {'d_debt_a': 0.0, 'd_debt_q': 5.4, 'd_deficit_a': 0.0, 'd_esi': 0.0, 'd_gdp_qoq': 0.0, 'd_hicp_yoy': 0.0, 'd_ip_yoy': 0.0, 'd_unemp': 0.0, 'stress': 4.2}
+
+=== Metriques hors echantillon (tous pays) ===
+      groupe pays   n  rmse_enet  mae_enet  rmse_xgb  mae_xgb  rmse_naif  mae_naif  rmse_moy  mae_moy  rmse_vs_naif_enet  rmse_vs_moy_enet  rmse_vs_naif_xgb  rmse_vs_moy_xgb
+        full tous 645     67.032    48.786    46.095   29.707     18.484    10.855   105.426   63.018              3.626             0.636             2.494            0.437
+    pre_2012 tous 126     98.958    66.496    71.166   46.878     30.514    19.337   170.708  126.438              3.243             0.580             2.332            0.417
+   post_2012 tous 513     53.305    43.168    36.474   24.951     13.905     8.607    73.129   44.572              3.833             0.729             2.623            0.499
+qe_2015_2022 tous 264     48.804    35.974    33.951   22.908     13.860     8.630    46.231   29.282              3.521             1.056             2.450            0.734
+     hors_qe tous 381     77.177    57.664    52.899   34.419     21.102    12.396   131.663   86.393              3.657             0.586             2.507            0.402
+
+=== Fenetre glissante vs croissante ===
+                groupe pays   n  rmse_enet  mae_enet  rmse_xgb  mae_xgb  rmse_naif  mae_naif  rmse_moy  mae_moy  rmse_vs_naif_enet  rmse_vs_moy_enet  rmse_vs_naif_xgb  rmse_vs_moy_xgb
+fenetre_glissante_120m tous 645     63.580    46.012    44.505   28.761     18.484    10.855   105.426   63.018              3.440             0.603             2.408            0.422
+    fenetre_croissante tous 645     67.032    48.786    46.095   29.707     18.484    10.855   105.426   63.018              3.626             0.636             2.494            0.437
+
+Meilleur modele (RMSE hors echantillon) : xgb
+Correlation moyenne residu_t / variation du spread a 6 mois (enet) : -0.06
+Correlation moyenne residu_t / variation du spread a 6 mois (xgb) : 0.01
+
+==============================================================================
+ETAPE 5 : SHAP ET COEFFICIENTS   (models/explain.py)
+==============================================================================
+Importance SHAP (pb) :
+    variable  mean_abs_shap_bp
+      d_esi         23.580000
+    d_unemp         22.209999
+d_deficit_a         11.900000
+   d_debt_q         11.270000
+   d_debt_a          6.980000
+     stress          6.780000
+  d_gdp_qoq          2.830000
+   d_ip_yoy          2.480000
+ d_hicp_yoy          0.980000
+
+Elastic Net (coefficients standardises) :
+    variable  coef_standardisee   abs
+   d_debt_a              -0.76  0.76
+   d_debt_q               2.57  2.57
+d_deficit_a              -2.16  2.16
+      d_esi             -21.58 21.58
+  d_gdp_qoq              -2.24  2.24
+ d_hicp_yoy               2.55  2.55
+   d_ip_yoy              -9.57  9.57
+    d_unemp              50.55 50.55
+     stress               9.42  9.42
+    pays_FR             -11.91 11.91
+    pays_IT              24.69 24.69
+    pays_ES             -11.76 11.76
+
+==============================================================================
 RESUME
 ==============================================================================
   [OK] tests rendements (hors ligne)  (code 0)
@@ -290,5 +354,8 @@ RESUME
   [OK] etape 1 : rendements et spreads  (code 0)
   [OK] etape 2 : macro avec decalages de publication  (code 0)
   [OK] etape 3 : indice de stress  (code 0)
+  [OK] tests modeles (hors ligne)  (code 0)
+  [OK] etape 4 : modeles walk-forward  (code 0)
+  [OK] etape 5 : SHAP et coefficients  (code 0)
 
-Journal : /home/runner/work/euro-govt-intelligence/euro-govt-intelligence/logs/run_20261211_1554.log
+Journal : /home/runner/work/euro-govt-intelligence/euro-govt-intelligence/logs/run_20261211_1608.log
