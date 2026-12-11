@@ -1,0 +1,15 @@
+{
+  "fetched_at_utc": "2026-12-11T16:04:32+00:00",
+  "start": "1991-11-01",
+  "end": "2026-11-01",
+  "n_months": 421,
+  "cells_filled_from_fred": 0,
+  "last_obs_by_country_ecb": {
+    "DE": "2026-11-01",
+    "FR": "2026-11-01",
+    "IT": "2026-11-01",
+    "ES": "2026-11-01"
+  },
+  "errors": [],
+  "warnings": []
+}

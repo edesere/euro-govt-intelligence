@@ -1,0 +1,19 @@
+{
+  "telecharge_le": "2026-12-11T16:04:50+00:00",
+  "composantes": {
+    "full": [
+      "premium",
+      "equity",
+      "fi",
+      "mm",
+      "bond"
+    ],
+    "exsov": [
+      "equity",
+      "fi",
+      "mm"
+    ]
+  },
+  "derniere_date": "2026-12-10",
+  "alertes": []
+}
