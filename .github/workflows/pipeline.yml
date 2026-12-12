@@ -21,6 +21,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main                       # toujours la derniere version (evite les conflits entre deux runs successifs)
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -35,6 +37,6 @@ jobs:
           git add -A data/processed logs/last_run.log results 2>/dev/null || git add -A data/processed logs/last_run.log
           if git diff --cached --quiet; then echo "Rien de nouveau"; else
             git commit -m "Mise a jour automatique des donnees [skip ci]"
-            git pull --rebase origin main
-            git push
+            git pull --rebase -X theirs origin main
+            git push || (git pull --rebase -X theirs origin main && git push)
           fi
