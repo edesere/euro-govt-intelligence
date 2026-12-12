@@ -26,10 +26,13 @@ STEPS = [
     ("etape 3 : indice de stress", ["pipeline/fetch_stress.py"]),
     ("tests lexique BCE (hors ligne)", ["tests/test_ecb_lexicon.py"]),
     ("etape 3b : indice hawkish/dovish des discours BCE", ["pipeline/fetch_speeches.py"]),
+    ("tests politique (hors ligne)", ["tests/test_politics.py"]),
+    ("etape 3c : incertitude politique par pays (EPU)", ["pipeline/fetch_politics.py"]),
     ("tests modeles (hors ligne)", ["tests/test_models.py"]),
     ("etape 4 : modeles walk-forward", ["models/walkforward.py"]),
     ("etape 5 : SHAP et coefficients", ["models/explain.py"]),
     ("etape 6 : tests BCE (variable du modele / residu)", ["models/ecb_test.py"]),
+    ("etape 7 : politique (EPU, elections)", ["models/politics_test.py"]),
 ]
 
 env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")

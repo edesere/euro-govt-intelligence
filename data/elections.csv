@@ -1,0 +1,27 @@
+country,date,kind,snap,note
+FR,2002-04-21,presidential,0,first round
+FR,2002-06-09,legislative,0,first round
+FR,2007-04-22,presidential,0,first round
+FR,2007-06-10,legislative,0,first round
+FR,2012-04-22,presidential,0,first round
+FR,2012-06-10,legislative,0,first round
+FR,2017-04-23,presidential,0,first round
+FR,2017-06-11,legislative,0,first round
+FR,2022-04-10,presidential,0,first round
+FR,2022-06-12,legislative,0,first round
+FR,2024-06-30,legislative,1,snap election after dissolution announced 9 June 2024; first round
+IT,2001-05-13,general,0,
+IT,2006-04-09,general,0,
+IT,2008-04-13,general,1,early election after government collapse
+IT,2013-02-24,general,0,
+IT,2018-03-04,general,0,
+IT,2022-09-25,general,1,early election after Draghi government collapse
+ES,2000-03-12,general,0,
+ES,2004-03-14,general,0,
+ES,2008-03-09,general,0,
+ES,2011-11-20,general,1,early election during the debt crisis
+ES,2015-12-20,general,0,
+ES,2016-06-26,general,1,repeat election after failed government formation
+ES,2019-04-28,general,1,early election after budget rejected
+ES,2019-11-10,general,1,repeat election after failed government formation
+ES,2023-07-23,general,1,early election after regional elections

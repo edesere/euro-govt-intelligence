@@ -26,7 +26,8 @@ def month_start(idx):
     return pd.DatetimeIndex(idx).to_period("M").to_timestamp()
 
 
-def load_panel(stress_col: str = STRESS_COL, start: str = "1999-01-01", with_ecb: bool = False) -> pd.DataFrame:
+def load_panel(stress_col: str = STRESS_COL, start: str = "1999-01-01", with_ecb: bool = False,
+               with_epu: bool = False) -> pd.DataFrame:
     """Panel long : une ligne par (mois, pays). Cible = spread (pb) ; variables = ecarts pays - Allemagne
     (deja decales selon les dates de publication) + indice de stress (hors prime souveraine)."""
     y = _read("yields_monthly.csv")
@@ -45,6 +46,10 @@ def load_panel(stress_col: str = STRESS_COL, start: str = "1999-01-01", with_ecb
             e = _read("ecb_sentiment_monthly.csv")
             e.index = month_start(e.index)
             X["hawk"] = e["hawk_net_3m"]          # meme valeur pour les trois pays
+        if with_epu:
+            u = _read("epu_monthly.csv")
+            u.index = month_start(u.index)
+            X["d_epu"] = u[f"d_epu_{c}"]           # incertitude politique du pays moins celle de l'Allemagne
         X["spread"] = y[f"s_{c}"]
         X["country"] = c
         rows.append(X)

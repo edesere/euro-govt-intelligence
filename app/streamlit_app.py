@@ -147,9 +147,16 @@ ecb = read(PROC / "ecb_sentiment_monthly.csv", parse_dates=["month"])
 spc = read(PROC / "ecb_speeches_scored.csv", parse_dates=["date"])
 ecbA = read(RES / "ecb_tests.csv")
 ecbB = read(RES / "ecb_residual_corr.csv")
+epu = read(PROC / "epu_monthly.csv", parse_dates=["month"])
+elec = read(ROOT / "data" / "elections.csv", parse_dates=["date"])
+polA = read(RES / "politics_tests.csv")
+polB = read(RES / "politics_corr.csv")
+evp = read(RES / "election_event_path.csv")
+evs = read(RES / "election_summary.csv")
+evt = read(RES / "election_events.csv", parse_dates=["date"])
 
-tab1, tab2, tab3, tab4, tab6, tab5 = st.tabs(["📊 Analysis", "🔍 Why this gap?", "✅ Can we trust the model?",
-                                               "🧭 What moves spreads", "🏛️ ECB tone", "📖 Method and glossary"])
+tab1, tab2, tab3, tab4, tab6, tab7, tab5 = st.tabs(["📊 Analysis", "🔍 Why this gap?", "✅ Can we trust the model?",
+                                                    "🧭 What moves spreads", "🏛️ ECB tone", "🗳️ Politics", "📖 Method and glossary"])
 
 # ================================================================= 1. ANALYSIS
 with tab1:
@@ -164,7 +171,9 @@ with tab1:
     st.caption(f"For scale: a \"normal\" gap for this country is about ±{sd[country]:.0f} bp. "
                "A gap is not a buy or sell signal: historically it does not predict the future move of the spread.")
 
-    win_sel = st.radio("Period shown", ["2 years", "5 years", "10 years", "All"], index=3, horizontal=True)
+    cc1, cc2 = st.columns([3, 1])
+    win_sel = cc1.radio("Period shown", ["2 years", "5 years", "10 years", "All"], index=3, horizontal=True)
+    show_el = cc2.checkbox("Show national elections", value=True)
     n_years = {"2 years": 2, "5 years": 5, "10 years": 10}.get(win_sel)
     Dfull = D
     if n_years:
@@ -192,6 +201,9 @@ with tab1:
             fig.add_vrect(x0=a, x1=b, fillcolor="rgba(128,128,128,0.13)", line_width=0, row=r, col=1)
         fig.add_annotation(x=a, y=1.0, yref="y domain", text=name, showarrow=False, xanchor="left", yanchor="top",
                            font=dict(size=10, color="#888888"), row=1, col=1)
+    if show_el and elec is not None:
+        for _, e in elec[(elec.country == country) & (elec.date >= D.index.min()) & (elec.date <= D.index.max())].iterrows():
+            fig.add_vline(x=e.date, line=dict(color="#c0392b", width=1, dash="dashdot"), row=1, col=1)
     fig.add_vline(x=t, line=dict(color=COLORS[country], width=1.5, dash="dot"))
     base_layout(fig, 620)
     fig.update_layout(legend=dict(orientation="h", y=1.14, x=0), margin=dict(l=10, r=10, t=90, b=10))
@@ -199,6 +211,7 @@ with tab1:
     D = Dfull
     st.plotly_chart(fig, width="stretch")
     st.caption("Grey areas: crisis episodes. Vertical dotted line: the analysis date chosen in the sidebar. "
+               "Red dash-dot lines: national elections of the selected country. "
                "Each fair-value point is a prediction made using only the data known at the time.")
 
     st.subheader("Where do the three countries stand?")
@@ -402,6 +415,85 @@ with tab6:
                         "- It counts what is said, not what is decided (rate decisions have their own effect).\n"
                         "- Speeches are irregular: some months have very few, so the tone is carried over from the previous month.\n"
                         "- This is an **exploratory** indicator, not a solid result.")
+
+# ================================================================= 7. POLITICS
+with tab7:
+    st.markdown("### Politics: do elections and political uncertainty move the gap?")
+    st.markdown("Fundamentals do not include politics. So if investors fear an election outcome, it should show up in the **gap to fair value**, "
+                "not in the fair value itself. Two tests: (1) a news-based **policy uncertainty index** for each country, "
+                "(2) the gap **around national elections**.")
+    if epu is None or elec is None or evp is None:
+        st.info("The political analysis will be available after the next pipeline run.")
+    else:
+        U = epu.set_index("month")[f"d_epu_{country}"].dropna()
+        figU = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.06, row_heights=[0.5, 0.5],
+                             subplot_titles=(f"Policy uncertainty: {SHORT[country]} minus Germany (standardised)", "Gap to fair value (bp)"))
+        figU.add_trace(go.Scatter(x=U.index, y=U.values, line=dict(color=COLORS[country], width=2), name="Uncertainty",
+                                  hovertemplate="%{y:+.2f}"), 1, 1)
+        figU.add_trace(go.Bar(x=D.index, y=D["residu"], marker_color=np.where(D["residu"] >= 0, RED, BLUE), name="Gap",
+                              showlegend=False, hovertemplate="%{y:+.0f} bp"), 2, 1)
+        for _, e in elec[elec.country == country].iterrows():
+            for r in (1, 2):
+                figU.add_vline(x=e.date, line=dict(color="#c0392b", width=1, dash="dashdot"), row=r, col=1)
+        figU.add_hline(y=0, line=dict(color="#888888", width=1), row=1, col=1)
+        base_layout(figU, 460)
+        figU.update_layout(showlegend=False)
+        st.plotly_chart(figU, width="stretch")
+        st.caption("Red dash-dot lines: national elections (scheduled and snap). Uncertainty is measured relative to Germany and to each country's own history; "
+                   "it uses a one-month publication lag.")
+
+        st.markdown("#### What happens to the gap around elections?")
+        P_ = evp[evp.country == "tous"].sort_values("k")
+        P_c = evp[evp.country == country].sort_values("k")
+        figV = go.Figure()
+        figV.add_trace(go.Bar(x=P_["k"], y=P_["mean"], name="All three countries", marker_color="#9aa0a6",
+                              hovertemplate="month %{x}: %{y:+.1f} bp<extra>All</extra>"))
+        if len(P_c):
+            figV.add_trace(go.Scatter(x=P_c["k"], y=P_c["mean"], name=SHORT[country], mode="lines+markers",
+                                      line=dict(color=COLORS[country], width=2), hovertemplate="month %{x}: %{y:+.1f} bp<extra>" + SHORT[country] + "</extra>"))
+        figV.add_vline(x=0, line=dict(color="#c0392b", width=1.5, dash="dash"))
+        base_layout(figV, 340)
+        figV.update_layout(hovermode="closest", xaxis_title="Months relative to the election month (0 = election)", yaxis_title="Average gap vs country norm (bp)",
+                           legend=dict(orientation="h", y=1.12, x=0))
+        st.plotly_chart(figV, width="stretch")
+        st.caption("Average gap to fair value (relative to each country's own average) in the months before and after national elections. "
+                   "Only elections from 2009 onward can be measured, because the model needs 10 years of history before its first prediction.")
+        if evs is not None and len(evs):
+            r_all = evs[evs.groupe == "toutes"].iloc[0]
+            sig = (r_all.p_pre < 0.05) or (r_all.p_post < 0.05)
+            msg = (f"Across **{int(r_all.n_events)} elections**, the gap averages **{r_all.pre:+.0f} bp** in the 3 months before and "
+                   f"**{r_all.post:+.0f} bp** in the 3 months from election month onward. "
+                   f"Compared with randomly drawn dates, these values are {'**unusual**' if sig else '**not unusual**'} "
+                   f"(p = {r_all.p_pre:.2f} before, {r_all.p_post:.2f} after; below 0.05 would count as unusual).")
+            (st.success if sig else st.warning)(msg)
+        if polA is not None and polB is not None:
+            rA = polA[(polA.periode == "full") & (polA.modele == best)].iloc[0]
+            rB = polB[polB.pays == "tous"].iloc[0]
+            if rA.distinct_du_hasard == 1:
+                st.success(f"**Uncertainty index as a model input:** reduces {MODEL_NAME}'s error by **{rA.gain_pct:.1f}%**, more than the best random test ({rA.placebo_max_pct:+.1f}%). A signal, to be treated with caution.")
+            else:
+                st.warning(f"**Uncertainty index as a model input:** changes {MODEL_NAME}'s error by {rA.gain_pct:+.1f}%, "
+                           f"**no better than a randomly shifted index** ({rA.placebo_max_pct:+.1f}% at best). No evidence it improves the fair value.")
+            by_c = ", ".join(f"{c} {polB[polB.pays == c].iloc[0].corr_residu:+.2f}" for c in COUNTRIES_APP if (polB.pays == c).any())
+            if rB.ic95_bas <= 0 <= rB.ic95_haut:
+                st.warning(f"**Uncertainty index vs the gap:** correlation {rB.corr_residu:+.2f} (by country: {by_c}); the confidence interval includes 0, "
+                           "so **nothing distinguishable from chance**.")
+            else:
+                st.info(f"**Uncertainty index vs the gap:** correlation {rB.corr_residu:+.2f} (by country: {by_c}), interval {rB.ic95_bas:+.2f} to {rB.ic95_haut:+.2f}.")
+        with st.expander("Election calendar and individual results"):
+            if evt is not None:
+                E_ = evt.copy()
+                E_["before (bp)"] = E_[[f"k{k}" for k in (-3, -2, -1)]].mean(axis=1).round(0)
+                E_["from election (bp)"] = E_[[f"k{k}" for k in (0, 1, 2, 3)]].mean(axis=1).round(0)
+                E_["type"] = np.where(E_.snap == 1, "snap / early", "scheduled")
+                E_["date"] = E_["date"].dt.strftime("%d/%m/%Y")
+                st.dataframe(E_[["country", "date", "kind", "type", "before (bp)", "from election (bp)"]].rename(columns={"kind": "election"}), width="stretch")
+                st.caption("Blank values = before 2009 (no out-of-sample fair value yet). Calendar compiled by hand from public sources; first round dates for France.")
+        with st.expander("Limits"):
+            st.markdown("- Only **about 16 elections** can be measured, so even a real effect would be hard to detect.\n"
+                        "- Elections are not isolated: they often coincide with crises (Spain 2011, Italy 2018 and 2022, France 2024).\n"
+                        "- The uncertainty index counts newspaper articles, so it also reacts to non-electoral news.\n"
+                        "- Snap elections could not be anticipated; scheduled ones could. We split the two in the summary.")
 
 # ================================================================= 5. METHOD
 with tab5:
