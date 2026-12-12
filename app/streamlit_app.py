@@ -13,6 +13,7 @@ from plotly.subplots import make_subplots
 
 ROOT = Path(__file__).resolve().parents[1]
 PROC, RES = ROOT / "data" / "processed", ROOT / "results"
+COUNTRIES_APP = ["FR", "IT", "ES"]
 NAMES = {"FR": "France (OAT)", "IT": "Italie (BTP)", "ES": "Espagne (Bonos)"}
 COLORS = {"FR": "#257de0", "IT": "#f47230", "ES": "#00b894"}       # une couleur par pays, partout
 RED, BLUE = "#ec4647", "#257de0"
@@ -382,12 +383,16 @@ with tab6:
             else:
                 st.warning(f"**Test A (aide à expliquer le niveau du spread) :** ajouter le ton de la BCE change l'erreur de {MODEL_NAME} de "
                            f"{rA.gain_pct:+.1f} %, **pas mieux qu'un indice tiré au hasard** ({rA.placebo_max_pct:+.1f} % au mieux). Pas de preuve d'un effet.")
+            par_pays = ", ".join(f"{c} {ecbB[ecbB.pays == c].iloc[0].corr_residu:+.2f}" for c in COUNTRIES_APP if (ecbB.pays == c).any())
             if rB.ic95_bas <= 0 <= rB.ic95_haut:
                 st.warning(f"**Test B (explique l'écart avec la fair value) :** corrélation de {rB.corr_residu:+.2f} entre le ton et l'écart, "
                            "mais l'intervalle de confiance inclut 0 : **rien de distinguable du hasard**.")
             else:
-                st.success(f"**Test B (explique l'écart avec la fair value) :** corrélation de {rB.corr_residu:+.2f} entre le ton et l'écart "
-                           f"(intervalle de confiance {rB.ic95_bas:+.2f} à {rB.ic95_haut:+.2f}, hors de 0).")
+                st.info(f"**Test B (explique l'écart avec la fair value) :** les mois où la BCE parle plus « faucon », l'écart avec la fair value est "
+                        f"en moyenne plus élevé (corrélation {rB.corr_residu:+.2f}, intervalle {rB.ic95_bas:+.2f} à {rB.ic95_haut:+.2f}, hors de 0). "
+                        f"Par pays : {par_pays}. **Mais** c'est une relation simultanée : le ton d'aujourd'hui ne prédit pas l'évolution de l'écart "
+                        f"à 3 mois ({rB.corr_variation_residu_3m:+.2f}), et elle est surtout visible pour la France. Elle peut refléter une période "
+                        "commune (inflation, taux élevés) plutôt qu'un effet des discours.")
             st.caption("Le « test au hasard » rejoue le même modèle avec l'indice décalé d'une durée aléatoire : même allure, mais aucun lien réel avec les spreads. "
                        "Une corrélation n'est pas une causalité : la BCE peut aussi réagir aux spreads.")
         with st.expander("Limites de cet indicateur"):
