@@ -1,7 +1,7 @@
-"""EURO GOVT INTELLIGENCE - app Streamlit (v2, interactive et commentee).
+"""EURO GOVT INTELLIGENCE - Streamlit app (v3, English, interactive and commented).
 
-Question : le spread OAT / BTP / Bonos - Bund est-il justifie par les fondamentaux, ou pousse par le marche ?
-Lit les fichiers produits par le pipeline (data/processed) et par les modeles (results)."""
+Question: is the OAT / BTP / Bonos - Bund spread justified by fundamentals, or driven by the market?
+Reads the files produced by the pipeline (data/processed) and by the models (results)."""
 from pathlib import Path
 import json
 
@@ -14,39 +14,40 @@ from plotly.subplots import make_subplots
 ROOT = Path(__file__).resolve().parents[1]
 PROC, RES = ROOT / "data" / "processed", ROOT / "results"
 COUNTRIES_APP = ["FR", "IT", "ES"]
-NAMES = {"FR": "France (OAT)", "IT": "Italie (BTP)", "ES": "Espagne (Bonos)"}
-COLORS = {"FR": "#257de0", "IT": "#f47230", "ES": "#00b894"}       # une couleur par pays, partout
+NAMES = {"FR": "France (OAT)", "IT": "Italy (BTP)", "ES": "Spain (Bonos)"}
+SHORT = {"FR": "France", "IT": "Italy", "ES": "Spain"}
+COLORS = {"FR": "#257de0", "IT": "#f47230", "ES": "#00b894"}       # one colour per country, everywhere
 RED, BLUE = "#ec4647", "#257de0"
 LABELS = {
-    "d_esi": "Confiance économique (ESI)", "d_unemp": "Chômage", "d_debt_q": "Dette publique (trimestrielle)",
-    "d_debt_a": "Dette publique (annuelle)", "d_deficit_a": "Déficit public", "d_gdp_qoq": "Croissance du PIB",
-    "d_ip_yoy": "Production industrielle", "d_hicp_yoy": "Inflation", "stress": "Stress de marché",
+    "d_esi": "Economic sentiment (ESI)", "d_unemp": "Unemployment", "d_debt_q": "Public debt (quarterly)",
+    "d_debt_a": "Public debt (annual)", "d_deficit_a": "Public deficit", "d_gdp_qoq": "GDP growth",
+    "d_ip_yoy": "Industrial production", "d_hicp_yoy": "Inflation", "stress": "Market stress", "hawk": "ECB tone",
 }
-# phrase simple expliquant le sens economique d'une contribution
+# plain-language meaning of a contribution
 MEANING = {
-    "d_esi": "la confiance des entreprises et des ménages, comparée à l'Allemagne",
-    "d_unemp": "le taux de chômage, comparé à l'Allemagne",
-    "d_debt_q": "le niveau de dette publique, comparé à l'Allemagne",
-    "d_debt_a": "le niveau de dette publique (donnée annuelle), comparé à l'Allemagne",
-    "d_deficit_a": "le déficit public, comparé à l'Allemagne",
-    "d_gdp_qoq": "la croissance du PIB, comparée à l'Allemagne",
-    "d_ip_yoy": "la production industrielle, comparée à l'Allemagne",
-    "d_hicp_yoy": "l'inflation, comparée à l'Allemagne",
-    "stress": "le stress général des marchés financiers européens",
+    "d_esi": "business and consumer confidence, compared with Germany",
+    "d_unemp": "the unemployment rate, compared with Germany",
+    "d_debt_q": "the level of public debt, compared with Germany",
+    "d_debt_a": "the level of public debt (annual data), compared with Germany",
+    "d_deficit_a": "the public deficit, compared with Germany",
+    "d_gdp_qoq": "GDP growth, compared with Germany",
+    "d_ip_yoy": "industrial production, compared with Germany",
+    "d_hicp_yoy": "inflation, compared with Germany",
+    "stress": "overall stress in European financial markets",
 }
-CRISES = [("2011-07-01", "2012-09-01", "Crise de la dette"), ("2020-02-15", "2020-06-30", "Covid"),
-          ("2022-02-24", "2022-12-31", "Choc énergie / inflation")]
-
-MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
-
-
-def fr(ts, short=False):
-    m = MOIS[ts.month - 1]
-    ab = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."][ts.month - 1]
-    return f"{ab} {ts.year}" if short else f"{m} {ts.year}"
-
+EN_COLS = {"groupe": "period", "rmse_enet": "RMSE Elastic Net", "rmse_xgb": "RMSE XGBoost", "rmse_naif": "RMSE previous month",
+           "rmse_moy": "RMSE historical avg", "mae_enet": "MAE Elastic Net", "mae_xgb": "MAE XGBoost", "mae_naif": "MAE previous month",
+           "mae_moy": "MAE historical avg", "rmse_vs_naif_enet": "ratio vs previous (ENet)", "rmse_vs_naif_xgb": "ratio vs previous (XGB)",
+           "rmse_vs_moy_enet": "ratio vs avg (ENet)", "rmse_vs_moy_xgb": "ratio vs avg (XGB)"}
+CRISES = [("2011-07-01", "2012-09-01", "Debt crisis"), ("2020-02-15", "2020-06-30", "Covid"),
+          ("2022-02-24", "2022-12-31", "Energy / inflation shock")]
 
 st.set_page_config(page_title="Euro Govt Intelligence", page_icon="📈", layout="wide")
+
+
+def fm(ts, short=False):
+    """Month label in English, e.g. 'November 2026' or 'Nov 2026'."""
+    return ts.strftime("%b %Y") if short else ts.strftime("%B %Y")
 
 
 def theme_font():
@@ -78,33 +79,33 @@ MODEL_NAME = {"xgb": "XGBoost", "enet": "Elastic Net"}[best]
 
 if fv is None:
     st.title("Euro Govt Intelligence")
-    st.warning("Les résultats ne sont pas encore disponibles : ils apparaissent après la prochaine exécution du pipeline.")
+    st.warning("Results are not available yet: they appear after the next pipeline run.")
     st.stop()
 
 months = sorted(fv["month"].unique())
-sd = fv.groupby("country")["residu"].std()          # taille « normale » de l'écart, par pays
+sd = fv.groupby("country")["residu"].std()          # "normal" size of the gap, per country
 
 
-# ----------------------------------------------------------------- textes d'analyse
-def verdict(residu, z, stress):
-    """Phrase d'analyse selon l'écart avec la fair value (en pb) et sa taille relative (z)."""
-    a = abs(residu)
+# ----------------------------------------------------------------- analysis texts
+def verdict(residual, z, stress):
+    """Plain-language verdict based on the gap to fair value (bp) and its relative size (z)."""
+    a = abs(residual)
     if z < 0.5:
-        head, tone = "En ligne avec les fondamentaux", "ok"
-        body = (f"Le spread est à moins de {a:.0f} pb de ce que les fondamentaux justifient : "
-                "rien d'inhabituel, le marché ne paie ni trop ni trop peu de prime de risque.")
-    elif residu > 0:
-        head, tone = ("Prime élevée par rapport aux fondamentaux", "warn") if z < 1.5 else ("Prime très élevée", "alert")
-        body = (f"Le marché demande **{a:.0f} pb de plus** que ce que les fondamentaux expliquent. "
-                "Trois lectures possibles : une inquiétude que nos variables ne captent pas (politique, budget…), "
-                "un excès de prudence des investisseurs, ou simplement une erreur du modèle.")
+        head, tone = "In line with fundamentals", "ok"
+        body = (f"The spread is within {a:.0f} bp of what fundamentals justify: nothing unusual, "
+                "the market is neither paying too much nor too little risk premium.")
+    elif residual > 0:
+        head, tone = ("Premium above fundamentals", "warn") if z < 1.5 else ("Very high premium", "alert")
+        body = (f"The market is asking **{a:.0f} bp more** than fundamentals explain. "
+                "Three possible readings: a concern our variables do not capture (politics, budget...), "
+                "excess caution from investors, or simply a model error.")
     else:
-        head, tone = ("Spread bas par rapport aux fondamentaux", "info") if z < 1.5 else ("Spread très bas", "info")
-        body = (f"Le marché demande **{a:.0f} pb de moins** que ce que les fondamentaux suggèrent : "
-                "les investisseurs semblent plus confiants que les chiffres économiques ne l'indiquent "
-                "(soutien de la BCE, recherche de rendement, ou variable manquante).")
-    if stress is not None and not np.isnan(stress) and stress > 0.6 and abs(residu) > 0:
-        body += f" Attention : le stress de marché est élevé ({stress:.2f} sur 1), une partie de l'écart peut venir du stress général."
+        head, tone = ("Spread below fundamentals", "info") if z < 1.5 else ("Very low spread", "info")
+        body = (f"The market is asking **{a:.0f} bp less** than fundamentals suggest: "
+                "investors seem more confident than the economic data would imply "
+                "(ECB support, search for yield, or a missing variable).")
+    if stress is not None and not np.isnan(stress) and stress > 0.6 and abs(residual) > 0:
+        body += f" Note: market stress is high ({stress:.2f} out of 1), so part of the gap may come from general stress."
     return head, body, tone
 
 
@@ -123,68 +124,67 @@ def base_layout(fig, height=420):
     return fig
 
 
-# ----------------------------------------------------------------- barre laterale
+# ----------------------------------------------------------------- sidebar
 with st.sidebar:
-    st.header("Réglages")
-    country = st.selectbox("Pays", list(NAMES), format_func=NAMES.get)
-    labels = [fr(pd.Timestamp(m), True) for m in months]
-    sel = st.select_slider("Date d'analyse", options=list(range(len(months))), value=len(months) - 1,
-                           format_func=lambda i: labels[i], help="Fais glisser pour voir l'analyse à une date passée.")
+    st.header("Settings")
+    country = st.selectbox("Country", list(NAMES), format_func=NAMES.get)
+    labels = [fm(pd.Timestamp(m), True) for m in months]
+    sel = st.select_slider("Analysis date", options=list(range(len(months))), value=len(months) - 1,
+                           format_func=lambda i: labels[i], help="Slide to see the analysis at a past date.")
     t = pd.Timestamp(months[sel])
     st.divider()
-    st.caption(f"Modèle de référence : **{MODEL_NAME}** (meilleure erreur hors échantillon).")
-    st.caption("Données gratuites : BCE, Eurostat. Projet étudiant, pas un conseil en investissement.")
+    st.caption(f"Reference model: **{MODEL_NAME}** (lowest out-of-sample error).")
+    st.caption("Free data: ECB, Eurostat. Student project, not investment advice.")
 
 D = fv[fv.country == country].set_index("month").sort_index()
 row = D.loc[t]
 z = abs(row.residu) / sd[country]
 
 st.title("Euro Govt Intelligence")
-st.markdown(f"##### Le spread {NAMES[country].split(' ')[0]}–Allemagne est-il justifié par les fondamentaux ? "
-            f"· analyse de **{fr(t)}**")
+st.markdown(f"##### Is the {SHORT[country]}–Germany spread justified by fundamentals? · analysis for **{fm(t)}**")
 
 ecb = read(PROC / "ecb_sentiment_monthly.csv", parse_dates=["month"])
 spc = read(PROC / "ecb_speeches_scored.csv", parse_dates=["date"])
 ecbA = read(RES / "ecb_tests.csv")
 ecbB = read(RES / "ecb_residual_corr.csv")
 
-tab1, tab2, tab3, tab4, tab6, tab5 = st.tabs(["📊 Analyse", "🔍 Pourquoi cet écart ?", "✅ Peut-on se fier au modèle ?",
-                                               "🧭 Ce qui fait bouger les spreads", "🏛️ Ton de la BCE", "📖 Méthode et glossaire"])
+tab1, tab2, tab3, tab4, tab6, tab5 = st.tabs(["📊 Analysis", "🔍 Why this gap?", "✅ Can we trust the model?",
+                                               "🧭 What moves spreads", "🏛️ ECB tone", "📖 Method and glossary"])
 
-# ================================================================= 1. ANALYSE
+# ================================================================= 1. ANALYSIS
 with tab1:
     c1, c2, c3 = st.columns(3)
     prev = D["residu"].shift(3).get(t, np.nan)
-    c1.metric("Spread observé", f"{row.spread:.0f} pb", help="Écart de rendement à 10 ans avec l'Allemagne (100 pb = 1 point).")
-    c2.metric("Fair value (justifié par les fondamentaux)", f"{row.fair_value:.0f} pb")
-    c3.metric("Écart observé − fair value", f"{row.residu:+.0f} pb",
-              delta=None if np.isnan(prev) else f"{row.residu - prev:+.0f} pb vs il y a 3 mois", delta_color="off")
+    c1.metric("Observed spread", f"{row.spread:.0f} bp", help="10-year yield gap with Germany (100 bp = 1 percentage point).")
+    c2.metric("Fair value (justified by fundamentals)", f"{row.fair_value:.0f} bp")
+    c3.metric("Observed − fair value", f"{row.residu:+.0f} bp",
+              delta=None if np.isnan(prev) else f"{row.residu - prev:+.0f} bp vs 3 months ago", delta_color="off")
     head, body, tone = verdict(row.residu, z, row.stress_display)
     card(tone, head, body)
-    st.caption(f"Pour situer : un écart « normal » pour ce pays est de ±{sd[country]:.0f} pb. "
-               "Un écart n'est pas un signal d'achat ou de vente : historiquement, il ne prédit pas l'évolution future du spread.")
+    st.caption(f"For scale: a \"normal\" gap for this country is about ±{sd[country]:.0f} bp. "
+               "A gap is not a buy or sell signal: historically it does not predict the future move of the spread.")
 
-    win_sel = st.radio("Période affichée", ["2 ans", "5 ans", "10 ans", "Tout"], index=3, horizontal=True)
-    n_years = {"2 ans": 2, "5 ans": 5, "10 ans": 10}.get(win_sel)
+    win_sel = st.radio("Period shown", ["2 years", "5 years", "10 years", "All"], index=3, horizontal=True)
+    n_years = {"2 years": 2, "5 years": 5, "10 years": 10}.get(win_sel)
     Dfull = D
     if n_years:
         D = D[D.index >= (D.index.max() - pd.DateOffset(years=n_years))]
     fig = make_subplots(rows=3, cols=1, shared_xaxes=True, vertical_spacing=0.04, row_heights=[0.56, 0.24, 0.20],
-                        subplot_titles=("Spread observé et fair value (pb)", "Écart : au-dessus de 0 = prime « en trop », en dessous = spread « bas »",
-                                        "Stress de marché (0 calme – 1 crise)"))
+                        subplot_titles=("Observed spread and fair value (bp)", "Gap: above 0 = premium \"too high\", below 0 = spread \"low\"",
+                                        "Market stress (0 calm – 1 crisis)"))
     fvv, sp = D["fair_value"], D["spread"]
     fig.add_trace(go.Scatter(x=D.index, y=fvv, line=dict(width=0), showlegend=False, hoverinfo="skip"), 1, 1)
     fig.add_trace(go.Scatter(x=D.index, y=np.maximum(sp, fvv), fill="tonexty", fillcolor="rgba(236,70,71,0.28)",
-                             line=dict(width=0), name="Prime au-dessus des fondamentaux", hoverinfo="skip"), 1, 1)
+                             line=dict(width=0), name="Premium above fundamentals", hoverinfo="skip"), 1, 1)
     fig.add_trace(go.Scatter(x=D.index, y=fvv, line=dict(width=0), showlegend=False, hoverinfo="skip"), 1, 1)
     fig.add_trace(go.Scatter(x=D.index, y=np.minimum(sp, fvv), fill="tonexty", fillcolor="rgba(37,125,224,0.25)",
-                             line=dict(width=0), name="Spread sous les fondamentaux", hoverinfo="skip"), 1, 1)
-    fig.add_trace(go.Scatter(x=D.index, y=sp, name="Spread observé", line=dict(color=FONT, width=2),
-                             hovertemplate="%{y:.0f} pb"), 1, 1)
+                             line=dict(width=0), name="Spread below fundamentals", hoverinfo="skip"), 1, 1)
+    fig.add_trace(go.Scatter(x=D.index, y=sp, name="Observed spread", line=dict(color=FONT, width=2),
+                             hovertemplate="%{y:.0f} bp"), 1, 1)
     fig.add_trace(go.Scatter(x=D.index, y=fvv, name="Fair value", line=dict(color=COLORS[country], width=2, dash="dash"),
-                             hovertemplate="%{y:.0f} pb"), 1, 1)
-    fig.add_trace(go.Bar(x=D.index, y=D["residu"], marker_color=np.where(D["residu"] >= 0, RED, BLUE), name="Écart",
-                         showlegend=False, hovertemplate="%{y:+.0f} pb"), 2, 1)
+                             hovertemplate="%{y:.0f} bp"), 1, 1)
+    fig.add_trace(go.Bar(x=D.index, y=D["residu"], marker_color=np.where(D["residu"] >= 0, RED, BLUE), name="Gap",
+                         showlegend=False, hovertemplate="%{y:+.0f} bp"), 2, 1)
     fig.add_trace(go.Scatter(x=D.index, y=D["stress_display"], line=dict(color="#888888", width=1.5), name="Stress",
                              showlegend=False, hovertemplate="%{y:.2f}"), 3, 1)
     for a, b, name in CRISES:
@@ -198,87 +198,88 @@ with tab1:
     fig.update_annotations(font_size=13)
     D = Dfull
     st.plotly_chart(fig, width="stretch")
-    st.caption("Zones grises : épisodes de crise. Trait pointillé vertical : la date d'analyse choisie dans la barre de gauche. "
-               "Chaque point de la fair value est une prédiction faite avec les seules données connues à l'époque.")
+    st.caption("Grey areas: crisis episodes. Vertical dotted line: the analysis date chosen in the sidebar. "
+               "Each fair-value point is a prediction made using only the data known at the time.")
 
-    st.subheader("Où en sont les trois pays ?")
+    st.subheader("Where do the three countries stand?")
     rows = []
     for c in NAMES:
         r = fv[(fv.country == c) & (fv.month == t)].iloc[0]
         zc = abs(r.residu) / sd[c]
-        lab = "En ligne" if zc < 0.5 else (("Prime élevée" if zc < 1.5 else "Prime très élevée") if r.residu > 0 else "Spread bas")
+        lab = "In line" if zc < 0.5 else (("High premium" if zc < 1.5 else "Very high premium") if r.residu > 0 else "Low spread")
         rows.append((c, r.spread, r.fair_value, r.residu, lab))
     cols = st.columns(3)
     for col, (c, s_, f_, r_, lab) in zip(cols, rows):
         with col:
             st.markdown(f"**{NAMES[c]}**")
-            fig2 = go.Figure(go.Bar(x=["Observé", "Fair value"], y=[s_, f_], marker_color=[FONT, COLORS[c]], text=[f"{s_:.0f}", f"{f_:.0f}"],
-                                    textposition="outside", hoverinfo="skip"))
+            fig2 = go.Figure(go.Bar(x=["Observed", "Fair value"], y=[s_, f_], marker_color=[FONT, COLORS[c]],
+                                    text=[f"{s_:.0f}", f"{f_:.0f}"], textposition="outside", hoverinfo="skip"))
             fig2.update_layout(height=220, margin=dict(l=0, r=0, t=10, b=0), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                                font=dict(color=FONT), yaxis=dict(visible=False, range=[0, max(s_, f_) * 1.25 + 5]), showlegend=False)
             st.plotly_chart(fig2, width="stretch", key=f"mini_{c}")
-            st.caption(f"{lab} ({r_:+.0f} pb)")
+            st.caption(f"{lab} ({r_:+.0f} bp)")
 
-# ================================================================= 2. POURQUOI
+# ================================================================= 2. WHY
 with tab2:
-    st.markdown(f"### Qu'est-ce qui explique le niveau du spread {NAMES[country].split(' ')[0]} en {fr(t)} ?")
-    st.markdown("Le modèle estime le spread à partir de 9 variables. Voici combien **chacune ajoute ou retire** au spread, "
-                "par rapport à une situation « moyenne ». Les barres rouges **augmentent** le spread (le risque perçu est plus élevé), "
-                "les barres bleues le **réduisent**.")
+    st.markdown(f"### What explains the level of the {SHORT[country]} spread in {fm(t)}?")
+    st.markdown("The model estimates the spread from 9 variables. Here is how much **each one adds or removes**, "
+                "compared with an \"average\" situation. **Red** bars push the spread **up** (higher perceived risk), "
+                "**blue** bars push it **down**.")
     if shv is None:
-        st.info("Détail indisponible.")
+        st.info("Breakdown not available.")
     else:
         S = shv[(shv.country == country) & (shv.month == t)]
         if S.empty:
-            st.info("Pas de détail pour cette date.")
+            st.info("No breakdown for this date.")
         else:
             S = S.iloc[0].drop(["month", "country"]).astype(float)
             S = S.reindex(S.abs().sort_values().index)
             fig3 = go.Figure(go.Bar(y=[LABELS.get(i, i) for i in S.index], x=S.values, orientation="h",
                                     marker_color=np.where(S.values >= 0, RED, BLUE), text=[f"{v:+.0f}" for v in S.values],
-                                    textposition="outside", hovertemplate="%{y} : %{x:+.1f} pb<extra></extra>"))
+                                    textposition="outside", hovertemplate="%{y}: %{x:+.1f} bp<extra></extra>"))
             base_layout(fig3, 380)
-            fig3.update_layout(hovermode="closest", xaxis_title="Contribution au spread (pb)", showlegend=False)
+            fig3.update_layout(hovermode="closest", xaxis_title="Contribution to the spread (bp)", showlegend=False)
             fig3.update_yaxes(gridcolor="rgba(0,0,0,0)")
             st.plotly_chart(fig3, width="stretch")
             top = S.reindex(S.abs().sort_values(ascending=False).index).head(3)
             lines = []
             for k, v in top.items():
-                sens = "pousse le spread **à la hausse**" if v > 0 else "**tire le spread vers le bas**"
-                lines.append(f"- **{LABELS.get(k, k)}** ({v:+.0f} pb) : {MEANING.get(k, k)} {sens}.")
-            st.markdown("**À retenir, les trois facteurs les plus marquants :**\n" + "\n".join(lines))
-            st.caption("Lecture : ce sont des contributions statistiques, pas des causes prouvées. Elles viennent du modèle entraîné sur toute la période "
-                       "(pour comprendre), alors que la fair value du graphique est calculée en temps réel (pour juger). Les deux peuvent légèrement différer.")
+                sens = "pushes the spread **up**" if v > 0 else "pulls the spread **down**"
+                lines.append(f"- **{LABELS.get(k, k)}** ({v:+.0f} bp): {MEANING.get(k, k)} {sens}.")
+            st.markdown("**Key takeaways, the three most important factors:**\n" + "\n".join(lines))
+            st.caption("Note: these are statistical contributions, not proven causes. They come from the model trained on the whole period "
+                       "(to understand), whereas the fair value in the chart is computed in real time (to judge). The two can differ slightly.")
 
-# ================================================================= 3. FIABILITE
+# ================================================================= 3. RELIABILITY
 with tab3:
-    st.markdown("### Le modèle est-il meilleur qu'une règle simple ?")
-    st.markdown("On mesure l'erreur moyenne (en pb) de chaque méthode **sur des dates qu'elle n'a jamais vues**. Plus la barre est courte, mieux c'est.")
+    st.markdown("### Is the model better than a simple rule?")
+    st.markdown("We measure each method's average error (in bp) **on dates it has never seen**. The shorter the bar, the better.")
     if met is None:
-        st.info("Résultats indisponibles.")
+        st.info("Results not available.")
     else:
         full = met[(met.groupe == "full") & (met.pays == "tous")].iloc[0]
-        items = [("Moyenne historique du pays", full.rmse_moy, "#9aa0a6", "Aucun fondamental : on prédit toujours le spread moyen passé."),
-                 ("Elastic Net", full.rmse_enet, "#6a4ce2", "Modèle linéaire simple."),
-                 ("XGBoost", full.rmse_xgb, "#257de0", "Modèle plus flexible (arbres)."),
-                 ("Spread du mois précédent", full.rmse_naif, "#f2a600", "Utilise le marché lui-même : une borne, pas une fair value.")]
+        items = [("Country historical average", full.rmse_moy, "#9aa0a6", "No fundamentals: always predicts the past average spread."),
+                 ("Elastic Net", full.rmse_enet, "#6a4ce2", "Simple linear model."),
+                 ("XGBoost", full.rmse_xgb, "#257de0", "More flexible model (decision trees)."),
+                 ("Previous month's spread", full.rmse_naif, "#f2a600", "Uses the market itself: an upper bound, not a fair value.")]
         fig4 = go.Figure(go.Bar(y=[i[0] for i in items], x=[i[1] for i in items], orientation="h", marker_color=[i[2] for i in items],
-                                text=[f"{i[1]:.0f} pb" for i in items], textposition="outside",
+                                text=[f"{i[1]:.0f} bp" for i in items], textposition="outside",
                                 hovertext=[i[3] for i in items], hovertemplate="%{hovertext}<extra></extra>"))
         base_layout(fig4, 300)
-        fig4.update_layout(hovermode="closest", showlegend=False, xaxis_range=[0, max(i[1] for i in items) * 1.2], xaxis_title="Erreur moyenne hors échantillon (pb, plus petit = mieux)")
+        fig4.update_layout(hovermode="closest", showlegend=False, xaxis_range=[0, max(i[1] for i in items) * 1.2],
+                           xaxis_title="Average out-of-sample error (bp, smaller = better)")
         fig4.update_yaxes(autorange="reversed", gridcolor="rgba(0,0,0,0)")
         st.plotly_chart(fig4, width="stretch")
         gain = (1 - full[f"rmse_{best}"] / full.rmse_moy) * 100
-        st.success(f"**Oui, les fondamentaux apportent de l'information** : {MODEL_NAME} réduit l'erreur de **{gain:.0f} %** "
-                   "par rapport à la moyenne historique.")
-        st.warning("**Mais le modèle ne bat pas le « spread du mois précédent ».** C'est normal, ce dernier contient déjà toute l'information du marché : "
-                   "il sert de borne, pas d'objectif. Notre fair value cherche à dire ce qui est *justifié*, pas à prévoir le mois suivant.")
+        st.success(f"**Yes, fundamentals carry information**: {MODEL_NAME} cuts the error by **{gain:.0f}%** "
+                   "compared with the historical average.")
+        st.warning("**But the model does not beat the \"previous month's spread\".** That is expected: it already contains all the market's information, "
+                   "so it is an upper bound, not a target. Our fair value aims to say what is *justified*, not to forecast next month.")
 
-        st.markdown("### Tient-il dans toutes les périodes ?")
-        st.caption("Chaque case indique de combien l'erreur du modèle est plus faible que celle de la moyenne historique.")
-        names = {"full": "Toute la période", "pre_2012": "Avant mi-2012 (crise de la dette)", "post_2012": "Après 2012",
-                 "qe_2015_2022": "Période de QE (2015–2022)", "hors_qe": "Hors QE"}
+        st.markdown("### Does it hold in every period?")
+        st.caption("Each box shows by how much the model's error is lower than the historical average's.")
+        names = {"full": "Whole period", "pre_2012": "Before mid-2012 (debt crisis)", "post_2012": "After 2012",
+                 "qe_2015_2022": "QE period (2015–2022)", "hors_qe": "Outside QE"}
         cols = st.columns(len(names))
         for col, (g, nm) in zip(cols, names.items()):
             r = met[(met.groupe == g) & (met.pays == "tous")]
@@ -287,55 +288,56 @@ with tab3:
             r = r.iloc[0]
             ratio = r[f"rmse_vs_moy_{best}"]
             ratio_e = r["rmse_vs_moy_enet"]
-            col.metric(nm, f"−{(1 - ratio) * 100:.0f} %", help=f"Erreur de {MODEL_NAME} en moins, par rapport à la moyenne historique, sur cette période.")
-            col.caption("✅ gain solide" if ratio < 0.8 else "⚠️ gain modeste")
+            col.metric(nm, f"−{(1 - ratio) * 100:.0f}%", help=f"Lower error of {MODEL_NAME} than the historical average over this period.")
+            col.caption("✅ solid gain" if ratio < 0.8 else "⚠️ modest gain")
             if ratio_e >= 1:
-                col.caption("⚠️ l'Elastic Net fait moins bien que la moyenne")
-        st.info("**À retenir :** le gain existe partout, mais il est plus faible pendant le QE : quand la BCE achetait massivement des obligations, "
-                "les spreads étaient moins liés aux fondamentaux. Le modèle linéaire (Elastic Net) y perd même son avantage.")
-        with st.expander("Voir les chiffres détaillés"):
-            st.dataframe(met[met.pays == "tous"].drop(columns="pays").round(2), width="stretch")
+                col.caption("⚠️ Elastic Net does worse than the average")
+        st.info("**Key takeaway:** the gain exists everywhere, but it is smaller during QE: when the ECB was buying bonds massively, "
+                "spreads were less tied to fundamentals. The linear model (Elastic Net) even loses its edge there.")
+        with st.expander("See detailed figures"):
+            st.dataframe(met[met.pays == "tous"].drop(columns="pays").rename(columns=EN_COLS).round(2), width="stretch")
             if win is not None:
-                st.caption("Fenêtre d'apprentissage glissante (10 ans) contre croissante :")
-                st.dataframe(win[win.pays == "tous"].drop(columns="pays").round(2), width="stretch")
+                st.caption("Rolling 10-year training window versus expanding window:")
+                st.dataframe(win[win.pays == "tous"].drop(columns="pays").rename(columns=EN_COLS).round(2), width="stretch")
 
 # ================================================================= 4. DRIVERS
 with tab4:
-    st.markdown("### Quelles variables comptent le plus ?")
-    st.markdown("Importance moyenne de chaque variable dans le modèle (en pb de spread). Plus la barre est longue, plus elle pèse. "
-                "Change de période pour voir si les moteurs changent.")
+    st.markdown("### Which variables matter most?")
+    st.markdown("Average importance of each variable in the model (in bp of spread). The longer the bar, the more it weighs. "
+                "Change the period to see whether the drivers change.")
     if shp is None:
-        st.info("Indisponible.")
+        st.info("Not available.")
     else:
-        pnames = {"full": "Toute la période", "pre_2012": "Avant mi-2012", "post_2012": "Après 2012", "qe_2015_2022": "Période de QE"}
-        per = st.radio("Période", list(pnames), format_func=pnames.get, horizontal=True)
-        who = st.radio("Pays", ["tous"] + list(NAMES), format_func=lambda c: "Les trois" if c == "tous" else NAMES[c], horizontal=True)
+        pnames = {"full": "Whole period", "pre_2012": "Before mid-2012", "post_2012": "After 2012", "qe_2015_2022": "QE period"}
+        per = st.radio("Period", list(pnames), format_func=pnames.get, horizontal=True)
+        who = st.radio("Country", ["tous"] + list(NAMES), format_func=lambda c: "All three" if c == "tous" else NAMES[c], horizontal=True)
         S = shp[(shp.periode == per) & (shp.pays == who)].sort_values("mean_abs_shap_bp")
         fig5 = go.Figure(go.Bar(y=[LABELS.get(v, v) for v in S.variable], x=S.mean_abs_shap_bp, orientation="h",
                                 marker_color=COLORS.get(who, "#257de0"), text=[f"{v:.0f}" for v in S.mean_abs_shap_bp],
-                                textposition="outside", hovertemplate="%{y} : %{x:.1f} pb<extra></extra>"))
+                                textposition="outside", hovertemplate="%{y}: %{x:.1f} bp<extra></extra>"))
         base_layout(fig5, 380)
-        fig5.update_layout(hovermode="closest", showlegend=False, xaxis_title="Poids moyen dans le spread (pb)")
+        fig5.update_layout(hovermode="closest", showlegend=False, xaxis_title="Average weight in the spread (bp)")
         fig5.update_yaxes(gridcolor="rgba(0,0,0,0)")
         st.plotly_chart(fig5, width="stretch")
         tops = S.sort_values("mean_abs_shap_bp", ascending=False).head(3)
-        st.markdown("**Les trois variables qui pèsent le plus :** " + ", ".join(f"**{LABELS.get(v, v)}**" for v in tops.variable) + ".")
-        st.caption("Ces poids mesurent l'influence dans le modèle, pas une relation de cause à effet.")
+        st.markdown("**The three heaviest variables:** " + ", ".join(f"**{LABELS.get(v, v)}**" for v in tops.variable) + ".")
+        st.caption("These weights measure influence inside the model, not cause and effect.")
     if enet is not None:
-        with st.expander("Détail technique : coefficients de l'Elastic Net"):
+        with st.expander("Technical detail: Elastic Net coefficients"):
             e = enet.copy()
-            e["variable"] = e["variable"].map(lambda v: LABELS.get(v, v.replace("pays_", "Niveau moyen ")))
+            e["variable"] = e["variable"].map(lambda v: LABELS.get(v, v.replace("pays_", "Average level ")))
+            e = e.rename(columns={"coef_standardisee": "standardised coefficient"})
             st.dataframe(e.round(2), width="stretch")
 
-# ================================================================= 6. BCE
+# ================================================================= 6. ECB
 with tab6:
-    st.markdown("### Le ton de la BCE : plutôt « faucon » ou « colombe » ?")
-    st.markdown("On lit les discours publics des membres de la BCE et on compte des **expressions de politique monétaire**. "
-                "🦅 **Faucon** = message de resserrement (« raise interest rates », « inflationary pressures »). "
-                "🕊️ **Colombe** = message de soutien (« accommodative », « downside risks »). "
-                "Une négation inverse le sens (« not accommodative » compte comme faucon) et les mots d'humeur (« I am not happy ») sont ignorés.")
+    st.markdown("### ECB tone: more \"hawkish\" or \"dovish\"?")
+    st.markdown("We read the public speeches of ECB officials and count **monetary-policy phrases**. "
+                "🦅 **Hawkish** = tightening message (\"raise interest rates\", \"inflationary pressures\"). "
+                "🕊️ **Dovish** = supportive message (\"accommodative\", \"downside risks\"). "
+                "A negation flips the meaning (\"not accommodative\" counts as hawkish) and mood words (\"I am not happy\") are ignored.")
     if ecb is None or spc is None:
-        st.info("L'indice sera disponible après la prochaine exécution du pipeline.")
+        st.info("The index will be available after the next pipeline run.")
     else:
         E = ecb.set_index("month")["hawk_net_3m"].dropna()
         mu, sg = E.mean(), E.std()
@@ -343,92 +345,93 @@ with tab6:
         cur = Et.iloc[-1] if len(Et) else np.nan
         if not np.isnan(cur):
             zc = (cur - mu) / sg
-            lab = "🦅 plutôt faucon" if zc > 0.5 else ("🕊️ plutôt colombe" if zc < -0.5 else "⚖️ neutre")
+            lab = "🦅 rather hawkish" if zc > 0.5 else ("🕊️ rather dovish" if zc < -0.5 else "⚖️ neutral")
             c1, c2 = st.columns([1, 2])
-            c1.metric(f"Ton en {fr(Et.index[-1])}", lab, help="Moyenne sur 3 mois, comparée à la moyenne depuis 1999.")
-            c2.markdown(f"Indice **{cur:+.2f}** (de −1 très colombe à +1 très faucon), contre une moyenne de {mu:+.2f} depuis 1999. "
-                        f"{'La BCE parle plus durement qu’à l’habitude : elle insiste sur le risque d’inflation.' if zc > 0.5 else ('La BCE parle plus doucement qu’à l’habitude : elle insiste sur le soutien à l’économie.' if zc < -0.5 else 'Le ton est proche de sa moyenne historique.')}")
+            c1.metric(f"Tone in {fm(Et.index[-1])}", lab, help="3-month average, compared with the average since 1999.")
+            c2.markdown(f"Index **{cur:+.2f}** (from −1 very dovish to +1 very hawkish), versus an average of {mu:+.2f} since 1999. "
+                        f"{'The ECB is speaking more firmly than usual: it stresses the inflation risk.' if zc > 0.5 else ('The ECB is speaking more softly than usual: it stresses support for the economy.' if zc < -0.5 else 'The tone is close to its historical average.')}")
         figE = go.Figure()
-        figE.add_trace(go.Scatter(x=E.index, y=E.values, line=dict(color=FONT, width=2), name="Indice (moyenne 3 mois)",
+        figE.add_trace(go.Scatter(x=E.index, y=E.values, line=dict(color=FONT, width=2), name="Index (3-month average)",
                                   hovertemplate="%{y:+.2f}"))
         figE.add_hline(y=mu, line=dict(color="#888888", dash="dot", width=1))
-        for a, b, name in [("2011-03-01", "2011-07-31", "Hausses 2011"), ("2012-07-01", "2012-10-31", "Whatever it takes"),
-                           ("2015-01-01", "2016-06-30", "QE"), ("2022-06-01", "2023-09-30", "Resserrement 2022-23")]:
+        for a, b, name in [("2011-03-01", "2011-07-31", "2011 hikes"), ("2012-07-01", "2012-10-31", "Whatever it takes"),
+                           ("2015-01-01", "2016-06-30", "QE"), ("2022-06-01", "2023-09-30", "2022-23 tightening")]:
             figE.add_vrect(x0=a, x1=b, fillcolor="rgba(128,128,128,0.13)", line_width=0)
             figE.add_annotation(x=a, y=1.0, yref="y domain", text=name, showarrow=False, xanchor="left", yanchor="top",
                                 font=dict(size=10, color="#888888"))
         figE.add_vline(x=t, line=dict(color="#257de0", width=1.5, dash="dot"))
         base_layout(figE, 330)
-        figE.update_layout(showlegend=False, yaxis_title="← colombe · faucon →")
+        figE.update_layout(showlegend=False, yaxis_title="← dovish · hawkish →")
         st.plotly_chart(figE, width="stretch")
-        st.caption("Pointillé gris : moyenne depuis 1999. Zones grises : épisodes connus qui servent de contrôle (l'indice doit y être du bon côté).")
+        st.caption("Grey dotted line: average since 1999. Grey areas: well-known episodes used as a check (the index should sit on the right side there).")
 
-        st.markdown("#### Les derniers discours")
+        st.markdown("#### Latest speeches")
         last = spc[spc.date <= t + pd.offsets.MonthEnd(0)].head(8)
         for _, r in last.iterrows():
             if pd.isna(r.net):
-                badge = "➖ peu d'expressions repérées"
+                badge = "➖ too few phrases found"
             else:
-                badge = "🦅 faucon" if r.net > 0.25 else ("🕊️ colombe" if r.net < -0.25 else "⚖️ neutre")
+                badge = "🦅 hawkish" if r.net > 0.25 else ("🕊️ dovish" if r.net < -0.25 else "⚖️ neutral")
                 badge += f" ({r.net:+.2f})"
-            st.markdown(f"**{r.date:%d/%m/%Y}** · {r.speakers} : *{r.title}*  \n{badge} · expressions : {r.top_terms if isinstance(r.top_terms, str) else '—'}")
+            st.markdown(f"**{r.date:%d/%m/%Y}** · {r.speakers}: *{r.title}*  \n{badge} · phrases: {r.top_terms if isinstance(r.top_terms, str) else '—'}")
 
-        st.markdown("#### Cela change-t-il quelque chose pour les spreads ?")
+        st.markdown("#### Does it change anything for spreads?")
         if ecbA is not None and ecbB is not None:
             rA = ecbA[(ecbA.periode == "full") & (ecbA.modele == best)].iloc[0]
             rB = ecbB[ecbB.pays == "tous"].iloc[0]
             if rA.distinct_du_hasard == 1:
-                st.success(f"**Test A (aide à expliquer le niveau du spread) :** ajouter le ton de la BCE réduit l'erreur de {MODEL_NAME} de "
-                           f"**{rA.gain_pct:.1f} %**, plus que les {rA.placebo_max_pct:.1f} % du meilleur des essais « au hasard ». Un signal, à prendre avec prudence.")
+                st.success(f"**Test A (helps explain the spread level):** adding the ECB tone reduces {MODEL_NAME}'s error by "
+                           f"**{rA.gain_pct:.1f}%**, more than the {rA.placebo_max_pct:.1f}% of the best \"random\" attempt. A signal, to be treated with caution.")
             else:
-                st.warning(f"**Test A (aide à expliquer le niveau du spread) :** ajouter le ton de la BCE change l'erreur de {MODEL_NAME} de "
-                           f"{rA.gain_pct:+.1f} %, **pas mieux qu'un indice tiré au hasard** ({rA.placebo_max_pct:+.1f} % au mieux). Pas de preuve d'un effet.")
+                st.warning(f"**Test A (helps explain the spread level):** adding the ECB tone changes {MODEL_NAME}'s error by "
+                           f"{rA.gain_pct:+.1f}%, **no better than a randomly shifted index** ({rA.placebo_max_pct:+.1f}% at best). No evidence of an effect.")
             par_pays = ", ".join(f"{c} {ecbB[ecbB.pays == c].iloc[0].corr_residu:+.2f}" for c in COUNTRIES_APP if (ecbB.pays == c).any())
             if rB.ic95_bas <= 0 <= rB.ic95_haut:
-                st.warning(f"**Test B (explique l'écart avec la fair value) :** corrélation de {rB.corr_residu:+.2f} entre le ton et l'écart, "
-                           "mais l'intervalle de confiance inclut 0 : **rien de distinguable du hasard**.")
+                st.warning(f"**Test B (explains the gap to fair value):** correlation of {rB.corr_residu:+.2f} between the tone and the gap, "
+                           "but the confidence interval includes 0: **nothing distinguishable from chance**.")
             else:
-                st.info(f"**Test B (explique l'écart avec la fair value) :** les mois où la BCE parle plus « faucon », l'écart avec la fair value est "
-                        f"en moyenne plus élevé (corrélation {rB.corr_residu:+.2f}, intervalle {rB.ic95_bas:+.2f} à {rB.ic95_haut:+.2f}, hors de 0). "
-                        f"Par pays : {par_pays}. **Mais** c'est une relation simultanée : le ton d'aujourd'hui ne prédit pas l'évolution de l'écart "
-                        f"à 3 mois ({rB.corr_variation_residu_3m:+.2f}), et elle est surtout visible pour la France. Elle peut refléter une période "
-                        "commune (inflation, taux élevés) plutôt qu'un effet des discours.")
-            st.caption("Le « test au hasard » rejoue le même modèle avec l'indice décalé d'une durée aléatoire : même allure, mais aucun lien réel avec les spreads. "
-                       "Une corrélation n'est pas une causalité : la BCE peut aussi réagir aux spreads.")
-        with st.expander("Limites de cet indicateur"):
-            st.markdown("- C'est un **compteur d'expressions**, pas une vraie compréhension du texte : il ne détecte ni l'ironie ni les nuances.\n"
-                        "- Il compte ce qui est dit, pas ce qui est décidé (les décisions de taux ont leur propre effet).\n"
-                        "- Les discours sont irréguliers : certains mois en ont très peu, le ton est alors reporté du mois précédent.\n"
-                        "- Indicateur **exploratoire**, à ne pas lire comme un résultat solide.")
+                st.info(f"**Test B (explains the gap to fair value):** in months when the ECB sounds more hawkish, the gap to fair value is "
+                        f"higher on average (correlation {rB.corr_residu:+.2f}, interval {rB.ic95_bas:+.2f} to {rB.ic95_haut:+.2f}, excluding 0). "
+                        f"By country: {par_pays}. **However**, this is a simultaneous relationship: today's tone does not predict how the gap "
+                        f"moves over the next 3 months ({rB.corr_variation_residu_3m:+.2f}), and it is mostly visible for France. It may reflect a "
+                        "common period (high inflation and rates) rather than an effect of the speeches.")
+            st.caption("The \"random test\" reruns the same model with the index shifted by a random amount of time: same shape, but no real link with spreads. "
+                       "Correlation is not causation: the ECB may also react to spreads.")
+        with st.expander("Limits of this indicator"):
+            st.markdown("- It is a **phrase counter**, not real understanding of the text: it does not detect irony or nuance.\n"
+                        "- It counts what is said, not what is decided (rate decisions have their own effect).\n"
+                        "- Speeches are irregular: some months have very few, so the tone is carried over from the previous month.\n"
+                        "- This is an **exploratory** indicator, not a solid result.")
 
-# ================================================================= 5. METHODE
+# ================================================================= 5. METHOD
 with tab5:
     st.markdown("""
-### La question
-Un pays comme l'Italie paie plus cher que l'Allemagne pour emprunter à 10 ans. **Cet écart (le spread) est-il justifié par l'économie du pays,
-ou reflète-t-il autre chose** (peur des marchés, spéculation, politique) ?
+### The question
+A country like Italy pays more than Germany to borrow for 10 years. **Is this gap (the spread) justified by the country's economy,
+or does it reflect something else** (market fear, speculation, politics)?
 
-### La méthode, en 4 étapes
-1. **Les données.** Rendements à 10 ans (BCE) et indicateurs économiques (Eurostat), toujours **comparés à l'Allemagne** : dette, déficit, croissance, chômage,
-   inflation, production, confiance. S'y ajoute un indice de stress de marché.
-2. **La fair value.** Un modèle apprend la relation entre ces indicateurs et le spread. Sa prédiction est le spread « justifié ».
-3. **L'écart.** Observé − fair value. Positif : le marché demande plus que ce que l'économie justifie.
-4. **Le test honnête.** Pour chaque date, le modèle n'a le droit d'utiliser que ce qui était connu *avant* (« walk-forward »), avec les vrais délais de publication.
+### The method, in 4 steps
+1. **The data.** 10-year yields (ECB) and economic indicators (Eurostat), always **compared with Germany**: debt, deficit, growth, unemployment,
+   inflation, production, confidence. A market stress index is added.
+2. **The fair value.** A model learns the relationship between these indicators and the spread. Its prediction is the "justified" spread.
+3. **The gap.** Observed − fair value. Positive: the market asks more than the economy justifies.
+4. **The honest test.** For each date, the model may only use what was known *before* ("walk-forward"), with real publication delays.
 
-### Limites à garder en tête
-- Peu de données réellement indépendantes (environ 340 mois, très corrélés entre eux).
-- Les indicateurs économiques bougent lentement, les marchés vite.
-- Régimes différents (euro, crise de 2012, achats de la BCE).
-- On utilise les chiffres tels que publiés aujourd'hui (révisés), avec des délais de publication estimés.
-- Un écart n'est **pas** une opportunité de trading.
+### Limits to keep in mind
+- Little truly independent data (about 340 months, strongly correlated with each other).
+- Economic indicators move slowly, markets move fast.
+- Different regimes (euro, 2012 crisis, ECB bond purchases).
+- Figures are used as published today (revised), with estimated publication delays.
+- A gap is **not** a trading opportunity.
 
-### Glossaire
-- **pb (point de base)** : 0,01 point de pourcentage. 100 pb = 1 point.
-- **Spread** : rendement du pays moins rendement allemand (Bund) à 10 ans.
-- **Fair value** : spread justifié par les fondamentaux, selon le modèle.
-- **Walk-forward** : test qui rejoue l'histoire en n'utilisant que le passé.
-- **Elastic Net / XGBoost** : deux modèles, l'un linéaire et simple, l'autre plus flexible.
-- **SHAP** : méthode qui répartit la prédiction entre les variables.
-- **Stress de marché (CISS)** : indice de la BCE entre 0 (calme) et 1 (crise).
-- **QE** : achats d'obligations par la BCE (2015–2022).
+### Glossary
+- **bp (basis point)**: 0.01 percentage point. 100 bp = 1 point.
+- **Spread**: a country's 10-year yield minus the German (Bund) yield.
+- **Fair value**: the spread justified by fundamentals, according to the model.
+- **Walk-forward**: a test that replays history using only the past.
+- **Elastic Net / XGBoost**: two models, one simple and linear, one more flexible.
+- **SHAP**: a method that splits a prediction among the variables.
+- **Market stress (CISS)**: ECB index from 0 (calm) to 1 (crisis).
+- **QE**: bond purchases by the ECB (2015–2022).
+- **Hawkish / dovish**: favouring tighter / looser monetary policy.
 """)
