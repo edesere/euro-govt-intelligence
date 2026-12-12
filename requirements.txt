@@ -8,3 +8,4 @@ shap>=0.44
 matplotlib>=3.7
 streamlit>=1.50
 plotly>=5.20
+openpyxl>=3.1
