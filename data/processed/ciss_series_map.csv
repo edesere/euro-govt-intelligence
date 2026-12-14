@@ -1,17 +1,17 @@
 key,titre,role,debut,fin,n
-CISS.D.U2.Z0Z.4F.EC.SOV_EWN.IDX,"Euro area (changing composition), Correlation and equal-country weights, Index",other,2000-01-05,2026-12-10,7027
-CISS.D.U2.Z0Z.4F.EC.SOV_GDPWN.IDX,"Euro area (changing composition), Correlation and real GDP-country weights average, Index",other,2000-01-05,2026-12-10,7027
+CISS.D.U2.Z0Z.4F.EC.SOV_EWN.IDX,"Euro area (changing composition), Correlation and equal-country weights, Index",other,2000-01-05,2026-12-11,7028
+CISS.D.U2.Z0Z.4F.EC.SOV_GDPWN.IDX,"Euro area (changing composition), Correlation and real GDP-country weights average, Index",other,2000-01-05,2026-12-11,7028
 CISS.D.U2.Z0Z.4F.EC.SS_BM.CON,"Euro area (changing composition), Stress subindice - Bond Market - realised volatility of the German 10-year benchmark government bond index, yield spread between A-rated non-financial corporations and government bonds (7-year maturity bracket), and 10-year interest rate swap spread, Contribution",bond_old,1999-01-08,2025-05-02,1374
-CISS.D.U2.Z0Z.4F.EC.SS_BMN.CON,"Euro area (changing composition), Contribution from bond market subindex, Contribution",bond,1999-01-01,2026-12-10,7290
+CISS.D.U2.Z0Z.4F.EC.SS_BMN.CON,"Euro area (changing composition), Contribution from bond market subindex, Contribution",bond,1999-01-01,2026-12-11,7291
 CISS.D.U2.Z0Z.4F.EC.SS_CI.IDX,"Euro area (changing composition), Systemic Stress Composite Indicator, Index",composite_old,1999-01-08,2025-05-02,1374
-CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX,"Euro area (changing composition), New Composite Indicator of Systemic Stress (CISS), Index",composite,1980-01-03,2026-12-10,12254
+CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX,"Euro area (changing composition), New Composite Indicator of Systemic Stress (CISS), Index",composite,1980-01-03,2026-12-11,12255
 CISS.D.U2.Z0Z.4F.EC.SS_CO.CON,"Euro area (changing composition), Stress subindice - Cross-subindex correlation, Contribution",other,1999-01-08,2025-05-02,1374
-CISS.D.U2.Z0Z.4F.EC.SS_CON.CON,"Euro area (changing composition), Contribution from cross-subindex correlations, Contribution",other,1999-01-01,2026-12-10,7290
+CISS.D.U2.Z0Z.4F.EC.SS_CON.CON,"Euro area (changing composition), Contribution from cross-subindex correlations, Contribution",other,1999-01-01,2026-12-11,7291
 CISS.D.U2.Z0Z.4F.EC.SS_EM.CON,"Euro area (changing composition), Stress subindice - Equity Market - realised volatility of the Datastram non-financial sector stock market index, CMAX for the Datastream non-financial sector stock market index, and stock-bond correlation, Contribution",equity_old,1999-01-08,2025-05-02,1374
-CISS.D.U2.Z0Z.4F.EC.SS_EMN.CON,"Euro area (changing composition), Contribution from equity market subindex, Contribution",equity,1999-01-01,2026-12-10,7290
+CISS.D.U2.Z0Z.4F.EC.SS_EMN.CON,"Euro area (changing composition), Contribution from equity market subindex, Contribution",equity,1999-01-01,2026-12-11,7291
 CISS.D.U2.Z0Z.4F.EC.SS_FI.CON,"Euro area (changing composition), Stress subindice - Fin. Interm. - realised volatility of the idiosyncratic equity return of the Datastream bank sector stock market index over the total, yield spread btw A-rated fin. & non-fin. corp. (7y), CMAX for the Datastream non-fin. sector stock market index interacted with the inverse price-book ratio for the fin. sector eqty. market index, Contribution",fi_old,1999-01-08,2025-05-02,1374
-CISS.D.U2.Z0Z.4F.EC.SS_FIN.CON,"Euro area (changing composition), Contribution from financial intermediary subindex, Contribution",fi,1999-01-01,2026-12-10,7290
+CISS.D.U2.Z0Z.4F.EC.SS_FIN.CON,"Euro area (changing composition), Contribution from financial intermediary subindex, Contribution",fi,1999-01-01,2026-12-11,7291
 CISS.D.U2.Z0Z.4F.EC.SS_FX.CON,"Euro area (changing composition), Stress subindice - Foreign Exchange Market - realised volatility of the euro exchange rate vis-a-vis the US dollar, the Japanese Yen and the British Pound, respectively, Contribution",fx_old,1999-01-08,2025-05-02,1374
-CISS.D.U2.Z0Z.4F.EC.SS_FXN.CON,"Euro area (changing composition), Contribution from foreign exchange market subindex, Contribution",fx,1999-01-01,2026-12-10,7290
+CISS.D.U2.Z0Z.4F.EC.SS_FXN.CON,"Euro area (changing composition), Contribution from foreign exchange market subindex, Contribution",fx,1999-01-01,2026-12-11,7291
 CISS.D.U2.Z0Z.4F.EC.SS_MM.CON,"Euro area (changing composition), Stress subindice - Money Market - realised volatility of the 3-month Euribor rate, interest rate spread between 3-month Euribor and 3-month French T-bills, and monetary Financial Institutions (MFI) emergency lending at Eurosystem central banks, Contribution",mm_old,1999-01-08,2025-05-02,1374
-CISS.D.U2.Z0Z.4F.EC.SS_MMN.CON,"Euro area (changing composition), Contribution from money market subindex, Contribution",mm,1999-01-01,2026-12-10,7290
+CISS.D.U2.Z0Z.4F.EC.SS_MMN.CON,"Euro area (changing composition), Contribution from money market subindex, Contribution",mm,1999-01-01,2026-12-11,7291
