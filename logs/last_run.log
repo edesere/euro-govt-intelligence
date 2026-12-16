@@ -1,4 +1,4 @@
-Execution du 16/12/2026 01:10 - python 3.11.18
+Execution du 16/12/2026 15:58 - python 3.11.18
 
 ==============================================================================
 TESTS RENDEMENTS (HORS LIGNE)   (tests/test_yields.py)
@@ -49,8 +49,8 @@ Verification du 16/12/2026
            derniere date: 2026-11-01 | n=491 | age 45 j (seuil 70) debut 1986-01, valeurs hors plage: 0
 [OK    ] BCE        Rendement 10 ans IT (IRS mensuel)
            derniere date: 2026-11-01 | n=429 | age 45 j (seuil 70) debut 1991-03, valeurs hors plage: 0
-[OK    ] BCE        Rendement 10 ans ES (IRS mensuel)
-           derniere date: 2026-11-01 | n=421 | age 45 j (seuil 70) debut 1991-11, valeurs hors plage: 0
+[ECHEC ] BCE        Rendement 10 ans ES (IRS mensuel)
+           derniere date: - | n=0 | HTTPSConnectionPool(host='data-api.ecb.europa.eu', port=443): Read timed out. (read timeout=90)
 [ECHEC ] FRED/OCDE  Rendement 10 ans DE (controle croise)
            derniere date: - | n=0 | HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=90)
 [ECHEC ] FRED/OCDE  Rendement 10 ans FR (controle croise)
@@ -76,37 +76,37 @@ Verification du 16/12/2026
 [OK    ] Eurostat   ESI sentiment economique [ei_bssi_m_r2]
            derniere date: 2026-11-01 | n=236 | pays le moins a jour: age 45 j (seuil 60). dernier par pays: DE=2026-11, ES=2026-11, FR=2026-11, IT=2026-11
 [OK    ] BCE        Courbe des taux zone euro 10 ans, AAA (quotidien)
-           derniere date: 2026-12-14 | n=279 | age 2 j (seuil 7)
+           derniere date: 2026-12-15 | n=280 | age 1 j (seuil 7)
 [OK    ] BCE        Courbe des taux zone euro 10 ans, tous emetteurs (quotidien)
-           derniere date: 2026-12-14 | n=279 | age 2 j (seuil 7)
+           derniere date: 2026-12-15 | n=280 | age 1 j (seuil 7)
 [OK    ] BCE        Prime tous emetteurs - AAA (bp, calculee)
-           derniere date: 2026-12-14 | n=279 | dernier: 57.4 bp ; min/max sur la periode: 33.7/71.9
+           derniere date: 2026-12-15 | n=280 | dernier: 56.8 bp ; min/max sur la periode: 33.7/71.9
 [OK    ] BCE        CISS CISS.D.DE.Z0Z.4F.EC.SOV_CIN.IDX
            derniere date: 2026-12-11 | n=40 | age 5 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.DE.Z0Z.4F.EC.SS_CIN.IDX
-           derniere date: 2026-12-15 | n=42 | age 1 j (seuil 10)
+           derniere date: 2026-12-16 | n=43 | age 0 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.ES.Z0Z.4F.EC.SOV_CIN.IDX
            derniere date: 2026-12-11 | n=40 | age 5 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.ES.Z0Z.4F.EC.SS_CIN.IDX
-           derniere date: 2026-12-15 | n=42 | age 1 j (seuil 10)
+           derniere date: 2026-12-16 | n=43 | age 0 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.FR.Z0Z.4F.EC.SOV_CIN.IDX
            derniere date: 2026-12-11 | n=40 | age 5 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.FR.Z0Z.4F.EC.SS_CIN.IDX
-           derniere date: 2026-12-14 | n=41 | age 2 j (seuil 10)
+           derniere date: 2026-12-15 | n=42 | age 1 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.IT.Z0Z.4F.EC.SOV_CIN.IDX
            derniere date: 2026-12-11 | n=40 | age 5 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.IT.Z0Z.4F.EC.SS_CIN.IDX
-           derniere date: 2026-12-14 | n=41 | age 2 j (seuil 10)
+           derniere date: 2026-12-15 | n=42 | age 1 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.U2.Z0Z.4F.EC.SOV_EWN.IDX
            derniere date: 2026-12-11 | n=40 | age 5 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.U2.Z0Z.4F.EC.SOV_GDPWN.IDX
            derniere date: 2026-12-11 | n=40 | age 5 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX
-           derniere date: 2026-12-11 | n=40 | age 5 j (seuil 10)
+           derniere date: 2026-12-15 | n=42 | age 1 j (seuil 10)
 [OK    ] BCE        Discours (CSV)
            derniere date: 2026-11-30 | n=3094 | age 16 j (seuil 60) colonnes: ['date', 'speakers', 'title', 'subtitle', 'contents'] ; texte integral: oui
 
-Resume : {'OK': 27, 'ECHEC': 4}
+Resume : {'OK': 26, 'ECHEC': 5}
 Ecrit : logs/verification_donnees.csv
 
 ==============================================================================
@@ -244,33 +244,33 @@ Ecrit : data/processed/macro_monthly.csv et macro_meta.json
 ==============================================================================
 ETAPE 3 : INDICE DE STRESS   (pipeline/fetch_stress.py)
 ==============================================================================
-OK    prime AAA : 2004-09-06 -> 2026-12-14 (n=5695), dernier 57.4 bp
+OK    prime AAA : 2004-09-06 -> 2026-12-15 (n=5696), dernier 56.8 bp
 OK    CISS zone euro : series trouvees
                               key                                                                                                                                                                                                                                                                                                                                                                                                         titre          role      debut        fin     n
   CISS.D.U2.Z0Z.4F.EC.SOV_EWN.IDX                                                                                                                                                                                                                                                                                                                                Euro area (changing composition), Correlation and equal-country weights, Index         other 2000-01-05 2026-12-11  7028
 CISS.D.U2.Z0Z.4F.EC.SOV_GDPWN.IDX                                                                                                                                                                                                                                                                                                                     Euro area (changing composition), Correlation and real GDP-country weights average, Index         other 2000-01-05 2026-12-11  7028
     CISS.D.U2.Z0Z.4F.EC.SS_BM.CON                                                                                                     Euro area (changing composition), Stress subindice - Bond Market - realised volatility of the German 10-year benchmark government bond index, yield spread between A-rated non-financial corporations and government bonds (7-year maturity bracket), and 10-year interest rate swap spread, Contribution      bond_old 1999-01-08 2025-05-02  1374
-   CISS.D.U2.Z0Z.4F.EC.SS_BMN.CON                                                                                                                                                                                                                                                                                                                        Euro area (changing composition), Contribution from bond market subindex, Contribution          bond 1999-01-01 2026-12-11  7291
+   CISS.D.U2.Z0Z.4F.EC.SS_BMN.CON                                                                                                                                                                                                                                                                                                                        Euro area (changing composition), Contribution from bond market subindex, Contribution          bond 1999-01-01 2026-12-15  7293
     CISS.D.U2.Z0Z.4F.EC.SS_CI.IDX                                                                                                                                                                                                                                                                                                                                  Euro area (changing composition), Systemic Stress Composite Indicator, Index composite_old 1999-01-08 2025-05-02  1374
-   CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX                                                                                                                                                                                                                                                                                                                    Euro area (changing composition), New Composite Indicator of Systemic Stress (CISS), Index     composite 1980-01-03 2026-12-11 12255
+   CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX                                                                                                                                                                                                                                                                                                                    Euro area (changing composition), New Composite Indicator of Systemic Stress (CISS), Index     composite 1980-01-03 2026-12-15 12257
     CISS.D.U2.Z0Z.4F.EC.SS_CO.CON                                                                                                                                                                                                                                                                                                                 Euro area (changing composition), Stress subindice - Cross-subindex correlation, Contribution         other 1999-01-08 2025-05-02  1374
-   CISS.D.U2.Z0Z.4F.EC.SS_CON.CON                                                                                                                                                                                                                                                                                                                 Euro area (changing composition), Contribution from cross-subindex correlations, Contribution         other 1999-01-01 2026-12-11  7291
+   CISS.D.U2.Z0Z.4F.EC.SS_CON.CON                                                                                                                                                                                                                                                                                                                 Euro area (changing composition), Contribution from cross-subindex correlations, Contribution         other 1999-01-01 2026-12-15  7293
     CISS.D.U2.Z0Z.4F.EC.SS_EM.CON                                                                                                                                                  Euro area (changing composition), Stress subindice - Equity Market - realised volatility of the Datastram non-financial sector stock market index, CMAX for the Datastream non-financial sector stock market index, and stock-bond correlation, Contribution    equity_old 1999-01-08 2025-05-02  1374
-   CISS.D.U2.Z0Z.4F.EC.SS_EMN.CON                                                                                                                                                                                                                                                                                                                      Euro area (changing composition), Contribution from equity market subindex, Contribution        equity 1999-01-01 2026-12-11  7291
+   CISS.D.U2.Z0Z.4F.EC.SS_EMN.CON                                                                                                                                                                                                                                                                                                                      Euro area (changing composition), Contribution from equity market subindex, Contribution        equity 1999-01-01 2026-12-15  7293
     CISS.D.U2.Z0Z.4F.EC.SS_FI.CON Euro area (changing composition), Stress subindice - Fin. Interm. - realised volatility of the idiosyncratic equity return of the Datastream bank sector stock market index over the total, yield spread btw A-rated fin. & non-fin. corp. (7y), CMAX for the Datastream non-fin. sector stock market index interacted with the inverse price-book ratio for the fin. sector eqty. market index, Contribution        fi_old 1999-01-08 2025-05-02  1374
-   CISS.D.U2.Z0Z.4F.EC.SS_FIN.CON                                                                                                                                                                                                                                                                                                             Euro area (changing composition), Contribution from financial intermediary subindex, Contribution            fi 1999-01-01 2026-12-11  7291
+   CISS.D.U2.Z0Z.4F.EC.SS_FIN.CON                                                                                                                                                                                                                                                                                                             Euro area (changing composition), Contribution from financial intermediary subindex, Contribution            fi 1999-01-01 2026-12-15  7293
     CISS.D.U2.Z0Z.4F.EC.SS_FX.CON                                                                                                                                                                                      Euro area (changing composition), Stress subindice - Foreign Exchange Market - realised volatility of the euro exchange rate vis-a-vis the US dollar, the Japanese Yen and the British Pound, respectively, Contribution        fx_old 1999-01-08 2025-05-02  1374
-   CISS.D.U2.Z0Z.4F.EC.SS_FXN.CON                                                                                                                                                                                                                                                                                                            Euro area (changing composition), Contribution from foreign exchange market subindex, Contribution            fx 1999-01-01 2026-12-11  7291
+   CISS.D.U2.Z0Z.4F.EC.SS_FXN.CON                                                                                                                                                                                                                                                                                                            Euro area (changing composition), Contribution from foreign exchange market subindex, Contribution            fx 1999-01-01 2026-12-15  7293
     CISS.D.U2.Z0Z.4F.EC.SS_MM.CON                                                                                                           Euro area (changing composition), Stress subindice - Money Market - realised volatility of the 3-month Euribor rate, interest rate spread between 3-month Euribor and 3-month French T-bills, and monetary Financial Institutions (MFI) emergency lending at Eurosystem central banks, Contribution        mm_old 1999-01-08 2025-05-02  1374
-   CISS.D.U2.Z0Z.4F.EC.SS_MMN.CON                                                                                                                                                                                                                                                                                                                       Euro area (changing composition), Contribution from money market subindex, Contribution            mm 1999-01-01 2026-12-11  7291
+   CISS.D.U2.Z0Z.4F.EC.SS_MMN.CON                                                                                                                                                                                                                                                                                                                       Euro area (changing composition), Contribution from money market subindex, Contribution            mm 1999-01-01 2026-12-15  7293
 
 Composantes utilisees : {'full': ['premium', 'equity', 'fi', 'mm', 'bond'], 'exsov': ['equity', 'fi', 'mm']}
-Derniere date quotidienne : 2026-12-14
+Derniere date quotidienne : 2026-12-15
              stress_full_simple  stress_full_corr  stress_exsov_simple  stress_exsov_corr  premium_bp  ciss_composite
 TIME_PERIOD                                                                                                          
-2026-12-10                0.288             0.081                0.224               0.05      56.498           0.016
-2026-12-11                0.290             0.082                0.226               0.05      57.073           0.016
-2026-12-14                  NaN               NaN                  NaN                NaN      57.366             NaN
+2026-12-11                0.290             0.082                0.226              0.050      57.073           0.016
+2026-12-14                0.272             0.072                0.204              0.041      57.366           0.014
+2026-12-15                0.276             0.075                0.217              0.047      56.839           0.013
 
 === Controle de coherence (le pic doit tomber sur les crises connues) ===
 stress_full_simple       crise 2011-2012: max 0.95 (2011-11) | covid mars 2020: max 0.91 (2020-04) | choc 2022: max 0.92 (2022-10) | calme 2017-2018: moyenne 0.36
@@ -481,4 +481,4 @@ RESUME
   [OK] etape 6 : tests BCE (variable du modele / residu)  (code 0)
   [OK] etape 7 : politique (EPU, elections)  (code 0)
 
-Journal : /home/runner/work/euro-govt-intelligence/euro-govt-intelligence/logs/run_20261216_0110.log
+Journal : /home/runner/work/euro-govt-intelligence/euro-govt-intelligence/logs/run_20261216_1558.log
