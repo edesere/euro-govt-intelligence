@@ -194,6 +194,7 @@ def main():
         sys.exit(1)
     PROC_DIR.mkdir(parents=True, exist_ok=True)
     daily.to_csv(PROC_DIR / "stress_daily.csv", index_label="date")
+    pct.to_csv(PROC_DIR / "stress_components_daily.csv", index_label="date")     # rang percentile (0-1) de chaque composante
     monthly = daily.resample("MS").mean()
     monthly.to_csv(PROC_DIR / "stress_monthly.csv", index_label="date")
 

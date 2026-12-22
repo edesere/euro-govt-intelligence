@@ -50,6 +50,16 @@ def fm(ts, short=False):
     return ts.strftime("%b %Y") if short else ts.strftime("%B %Y")
 
 
+def crises_in(lo, hi):
+    """Crisis bands overlapping [lo, hi], clipped to that range (so shaded areas never stretch the time axis)."""
+    out = []
+    for a, b, name in CRISES:
+        a_, b_ = pd.Timestamp(a), pd.Timestamp(b)
+        if b_ >= lo and a_ <= hi:
+            out.append((max(a_, lo), min(b_, hi), name))
+    return out
+
+
 def theme_font():
     try:
         return "#efefef" if st.context.theme.type == "dark" else "#191919"
@@ -149,14 +159,17 @@ ecbA = read(RES / "ecb_tests.csv")
 ecbB = read(RES / "ecb_residual_corr.csv")
 epu = read(PROC / "epu_monthly.csv", parse_dates=["month"])
 elec = read(ROOT / "data" / "elections.csv", parse_dates=["date"])
+sd_ = read(PROC / "stress_daily.csv", parse_dates=["date"])
+sc_ = read(PROC / "stress_components_daily.csv", parse_dates=["date"])
 polA = read(RES / "politics_tests.csv")
 polB = read(RES / "politics_corr.csv")
 evp = read(RES / "election_event_path.csv")
 evs = read(RES / "election_summary.csv")
 evt = read(RES / "election_events.csv", parse_dates=["date"])
 
-tab1, tab2, tab3, tab4, tab6, tab7, tab5 = st.tabs(["📊 Analysis", "🔍 Why this gap?", "✅ Can we trust the model?",
-                                                    "🧭 What moves spreads", "🏛️ ECB tone", "🗳️ Politics", "📖 Method and glossary"])
+tab1, tab2, tab3, tab4, tab8, tab6, tab7, tab5 = st.tabs(["📊 Analysis", "🔍 Why this gap?", "✅ Can we trust the model?",
+                                                         "🧭 What moves spreads", "🌡️ Stress index", "🏛️ ECB tone", "🗳️ Politics",
+                                                         "📖 Method and glossary"])
 
 # ================================================================= 1. ANALYSIS
 with tab1:
@@ -196,7 +209,7 @@ with tab1:
                          showlegend=False, hovertemplate="%{y:+.0f} bp"), 2, 1)
     fig.add_trace(go.Scatter(x=D.index, y=D["stress_display"], line=dict(color="#888888", width=1.5), name="Stress",
                              showlegend=False, hovertemplate="%{y:.2f}"), 3, 1)
-    for a, b, name in CRISES:
+    for a, b, name in crises_in(D.index.min(), D.index.max()):
         for r in (1, 2, 3):
             fig.add_vrect(x0=a, x1=b, fillcolor="rgba(128,128,128,0.13)", line_width=0, row=r, col=1)
         fig.add_annotation(x=a, y=1.0, yref="y domain", text=name, showarrow=False, xanchor="left", yanchor="top",
@@ -204,8 +217,10 @@ with tab1:
     if show_el and elec is not None:
         for _, e in elec[(elec.country == country) & (elec.date >= D.index.min()) & (elec.date <= D.index.max())].iterrows():
             fig.add_vline(x=e.date, line=dict(color="#c0392b", width=1, dash="dashdot"), row=1, col=1)
-    fig.add_vline(x=t, line=dict(color=COLORS[country], width=1.5, dash="dot"))
+    if D.index.min() <= t <= D.index.max():
+        fig.add_vline(x=t, line=dict(color=COLORS[country], width=1.5, dash="dot"))
     base_layout(fig, 620)
+    fig.update_xaxes(range=[D.index.min(), D.index.max()])
     fig.update_layout(legend=dict(orientation="h", y=1.14, x=0), margin=dict(l=10, r=10, t=90, b=10))
     fig.update_annotations(font_size=13)
     D = Dfull
@@ -341,6 +356,142 @@ with tab4:
             e["variable"] = e["variable"].map(lambda v: LABELS.get(v, v.replace("pays_", "Average level ")))
             e = e.rename(columns={"coef_standardisee": "standardised coefficient"})
             st.dataframe(e.round(2), width="stretch")
+
+# ================================================================= 8. STRESS INDEX
+with tab8:
+    st.markdown("### Euro sovereign stress index (daily)")
+    st.markdown("How nervous are euro bond and financial markets **right now**? The index goes from **0 (calm)** to **1 (crisis)**. "
+                "It is rebuilt every day from the ECB's own stress indicators and from the extra yield euro governments pay over AAA issuers.")
+    if sd_ is None:
+        st.info("The stress index will be available after the next pipeline run.")
+    else:
+        SD = sd_.set_index("date")
+        version = st.radio("Version", ["Full index (with sovereign premium)", "Market-only (used inside the model)"], horizontal=True,
+                           help="The market-only version leaves out the sovereign premium, which is itself close to an average spread: "
+                                "using it to explain spreads would be circular.")
+        col = "stress_full_corr" if version.startswith("Full") else "stress_exsov_corr"
+        X = SD[col].dropna()
+        t_end = t + pd.offsets.MonthEnd(0)
+        Xt = X[X.index <= t_end]
+        cur, cur_d = Xt.iloc[-1], Xt.index[-1]
+        q50, q80, q95 = X.quantile([0.5, 0.8, 0.95])
+        zone = "calm" if cur < q50 else ("elevated" if cur < q80 else ("tense" if cur < q95 else "crisis-level"))
+        zcol = {"calm": "#2e9e6b", "elevated": "#e0b100", "tense": "#e8772e", "crisis-level": "#d64545"}[zone]
+        pct_days = (X < cur).mean() * 100
+        g1, g2 = st.columns([1, 1.4])
+        with g1:
+            figG = go.Figure(go.Indicator(mode="gauge+number", value=cur, number=dict(valueformat=".2f", font=dict(color=FONT)),
+                                          gauge=dict(axis=dict(range=[0, 1], tickcolor=FONT), bar=dict(color=zcol, thickness=0.28),
+                                                     steps=[dict(range=[0, q50], color="rgba(46,158,107,0.22)"),
+                                                            dict(range=[q50, q80], color="rgba(224,177,0,0.22)"),
+                                                            dict(range=[q80, q95], color="rgba(232,119,46,0.25)"),
+                                                            dict(range=[q95, 1], color="rgba(214,69,69,0.28)")])))
+            figG.update_layout(height=260, margin=dict(l=20, r=20, t=20, b=0), paper_bgcolor="rgba(0,0,0,0)", font=dict(color=FONT))
+            st.plotly_chart(figG, width="stretch")
+            st.caption(f"As of {cur_d:%d %b %Y}. Zones are set from the index's own history: below the median = calm, "
+                       "median to 80th percentile = elevated, 80th–95th = tense, above 95th = crisis-level.")
+        with g2:
+            def val_ago(days):
+                v = Xt[Xt.index <= cur_d - pd.Timedelta(days=days)]
+                return v.iloc[-1] if len(v) else np.nan
+            m1, m2, m3 = st.columns(3)
+            m1.metric("Now", f"{cur:.2f}", help="Stress level on the last available day before the end of the selected month.")
+            m2.metric("1 month ago", f"{val_ago(30):.2f}", delta=f"{cur - val_ago(30):+.2f}", delta_color="inverse")
+            m3.metric("1 year ago", f"{val_ago(365):.2f}", delta=f"{cur - val_ago(365):+.2f}", delta_color="inverse")
+            say = {"calm": "Markets are calm: sovereign spreads are not being pushed around by general stress.",
+                   "elevated": "Stress is somewhat above its usual level. Spreads can widen a little for reasons unrelated to fundamentals.",
+                   "tense": "Markets are tense. A good part of any spread widening may reflect general nervousness, not country fundamentals.",
+                   "crisis-level": "Stress is at crisis-like levels. Spread moves are likely dominated by market panic rather than fundamentals."}[zone]
+            st.info(f"**{zone.capitalize()}.** Stress is higher than on **{pct_days:.0f}%** of all days since {X.index.min():%Y}. {say}")
+            peaks = []
+            for nm, a, b in [("2011–12 debt crisis", "2011-06-01", "2012-12-31"), ("Covid, 2020", "2020-02-01", "2020-06-30"),
+                             ("2022 energy shock", "2022-01-01", "2022-12-31")]:
+                w = X[a:b]
+                if len(w):
+                    peaks.append(f"{nm}: **{w.max():.2f}** ({w.idxmax():%b %Y})")
+            if peaks:
+                st.caption("Past peaks, for scale: " + " · ".join(peaks))
+
+        win2 = st.radio("Period shown", ["1 year", "3 years", "10 years", "All"], index=1, horizontal=True, key="stress_win")
+        ny = {"1 year": 1, "3 years": 3, "10 years": 10}.get(win2)
+        Xp = X[X.index >= X.index.max() - pd.DateOffset(years=ny)] if ny else X
+        figS = go.Figure()
+        figS.add_hrect(y0=q95, y1=1, fillcolor="rgba(214,69,69,0.10)", line_width=0)
+        figS.add_hrect(y0=q80, y1=q95, fillcolor="rgba(232,119,46,0.08)", line_width=0)
+        figS.add_trace(go.Scatter(x=Xp.index, y=Xp.values, line=dict(color=FONT, width=1.6), name="Stress index", hovertemplate="%{y:.2f}"))
+        for a, b, name in crises_in(Xp.index.min(), Xp.index.max()):
+            figS.add_vrect(x0=a, x1=b, fillcolor="rgba(128,128,128,0.13)", line_width=0)
+            figS.add_annotation(x=a, y=1.0, yref="y domain", text=name, showarrow=False, xanchor="left", yanchor="top",
+                                font=dict(size=10, color="#888888"))
+        if Xp.index.min() <= cur_d <= Xp.index.max():
+            figS.add_vline(x=cur_d, line=dict(color="#257de0", width=1.5, dash="dot"))
+        base_layout(figS, 340)
+        figS.update_xaxes(range=[Xp.index.min(), Xp.index.max()])
+        figS.update_layout(showlegend=False, yaxis=dict(range=[0, 1], title="0 calm – 1 crisis", gridcolor="rgba(128,128,128,0.2)"))
+        st.plotly_chart(figS, width="stretch")
+        st.caption("Shaded bands: tense (80th–95th percentile) and crisis-level (above 95th). Grey areas: crisis episodes. Dotted line: the analysis date.")
+
+        st.markdown("#### What is behind the index?")
+        if sc_ is None:
+            st.caption("The component breakdown will appear after the next pipeline run.")
+        else:
+            C = sc_.set_index("date")
+            Ct = C[C.index <= t_end].dropna(how="all")
+            cl = Ct.iloc[-1].dropna()
+            CN = {"premium": ("Sovereign premium", "Extra yield all euro governments pay over AAA issuers (only in the full version)."),
+                  "equity": ("Equity market", "How violently euro-area stock prices are moving."),
+                  "fi": ("Financial sector", "Stress in banks and insurers."),
+                  "mm": ("Money market", "Tension in short-term bank funding."),
+                  "bond": ("Bond market", "Volatility of government bond prices.")}
+            cl = cl[[k for k in CN if k in cl.index]]
+            figC = go.Figure(go.Bar(y=[CN[k][0] for k in cl.index], x=cl.values * 100, orientation="h", marker_color="#257de0",
+                                    text=[f"{v * 100:.0f}" for v in cl.values], textposition="outside",
+                                    hovertext=[CN[k][1] for k in cl.index], hovertemplate="%{hovertext}<extra></extra>"))
+            base_layout(figC, 260)
+            figC.update_layout(hovermode="closest", showlegend=False, xaxis=dict(range=[0, 115], title="Percentile of its own history (0 = calmest ever, 100 = most stressed ever)"))
+            figC.update_yaxes(autorange="reversed", gridcolor="rgba(0,0,0,0)")
+            st.plotly_chart(figC, width="stretch")
+            top_k = cl.idxmax()
+            st.markdown(f"**Right now, the most stressed component is: {CN[top_k][0].lower()}** ({cl.max() * 100:.0f}th percentile). {CN[top_k][1]}")
+            with st.expander("Show the components over time"):
+                pick = st.multiselect("Components", [CN[k][0] for k in cl.index], default=[CN[k][0] for k in cl.index])
+                figT = go.Figure()
+                inv = {v[0]: k for k, v in CN.items()}
+                palette = ["#257de0", "#f47230", "#00b894", "#8e44ad", "#c9a000"]
+                Cp = C[C.index >= Xp.index.min()]
+                for i, nm in enumerate(pick):
+                    k = inv[nm]
+                    if k in Cp:
+                        figT.add_trace(go.Scatter(x=Cp.index, y=Cp[k] * 100, name=nm, line=dict(width=1.5, color=palette[i % 5]), hovertemplate="%{y:.0f}"))
+                base_layout(figT, 320)
+                figT.update_layout(yaxis_title="Percentile (0–100)")
+                st.plotly_chart(figT, width="stretch")
+
+        st.markdown(f"#### Does stress move the {SHORT[country]} spread?")
+        M_ = D.dropna(subset=["stress_display", "spread"])
+        if len(M_) > 24:
+            r_ = np.corrcoef(M_["stress_display"], M_["spread"])[0, 1]
+            figX = go.Figure(go.Scatter(x=M_["stress_display"], y=M_["spread"], mode="markers",
+                                        marker=dict(size=7, color=M_.index.year, colorscale="Viridis", showscale=True,
+                                                    colorbar=dict(title="Year", thickness=10), line=dict(width=0.5, color="rgba(255,255,255,0.6)")),
+                                        text=[fm(x, True) for x in M_.index], hovertemplate="%{text}<br>stress %{x:.2f}, spread %{y:.0f} bp<extra></extra>"))
+            base_layout(figX, 340)
+            figX.update_layout(hovermode="closest", xaxis_title="Monthly stress index (full version)", yaxis_title=f"{SHORT[country]} spread (bp)", showlegend=False)
+            st.plotly_chart(figX, width="stretch")
+            st.caption(f"Each dot is a month since 2009. Correlation: **{r_:+.2f}**. Stress and spreads tend to rise together, "
+                       "which is why the model uses the market-only version of stress: it controls for general nervousness without using the spread itself.")
+        with st.expander("How is the index built?"):
+            st.markdown("""
+1. **Components.** Four daily stress indicators from the ECB (equity, financial sector, money market, bond market) plus, in the full version,
+   the **sovereign premium**: the average extra yield of all euro issuers over AAA-rated ones.
+2. **Same scale.** Each component is converted to its **percentile rank in its own past** (expanding window, so no look-ahead).
+3. **Combination.** Components are not averaged equally: following the ECB's CISS idea, the index gives **more weight when components move together**
+   (a market-wide panic), using a correlation measure updated daily.
+4. **Two versions.** The full version describes the market. The market-only version excludes the sovereign premium, because that premium is almost an
+   average spread: using it to explain spreads would be circular.
+5. **Check.** The index peaks in 2011–12, March 2020 and 2022, and stays low in the calm of 2017–2018.
+
+*Limit:* the ECB components are contributions to its composite indicator, so they are not fully independent of each other.""")
 
 # ================================================================= 6. ECB
 with tab6:
