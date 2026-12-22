@@ -236,6 +236,7 @@ with tab1:
         zc = abs(r.residu) / sd[c]
         lab = "In line" if zc < 0.5 else (("High premium" if zc < 1.5 else "Very high premium") if r.residu > 0 else "Low spread")
         rows.append((c, r.spread, r.fair_value, r.residu, lab))
+    ymax = max(max(r[1], r[2]) for r in rows) * 1.25 + 5      # same scale for the 3 countries so bars are comparable
     cols = st.columns(3)
     for col, (c, s_, f_, r_, lab) in zip(cols, rows):
         with col:
@@ -243,7 +244,7 @@ with tab1:
             fig2 = go.Figure(go.Bar(x=["Observed", "Fair value"], y=[s_, f_], marker_color=[FONT, COLORS[c]],
                                     text=[f"{s_:.0f}", f"{f_:.0f}"], textposition="outside", hoverinfo="skip"))
             fig2.update_layout(height=220, margin=dict(l=0, r=0, t=10, b=0), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-                               font=dict(color=FONT), yaxis=dict(visible=False, range=[0, max(s_, f_) * 1.25 + 5]), showlegend=False)
+                               font=dict(color=FONT), yaxis=dict(visible=False, range=[0, ymax]), showlegend=False)
             st.plotly_chart(fig2, width="stretch", key=f"mini_{c}")
             st.caption(f"{lab} ({r_:+.0f} bp)")
 
