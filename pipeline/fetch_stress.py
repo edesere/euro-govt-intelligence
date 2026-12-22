@@ -171,6 +171,16 @@ def main():
         premium = None
         alerts.append(f"ECHEC prime AAA : {str(e)[:150]}")
         print(alerts[-1])
+        # Repli : la BCE time-out parfois. On reutilise la derniere prime connue (cache = stress_daily.csv precedent)
+        # plutot que de recalculer l'indice "full" sans cette composante (ce qui le fausserait en silence).
+        try:
+            old = pd.read_csv(PROC_DIR / "stress_daily.csv", index_col="date", parse_dates=["date"])
+            if "premium_bp" in old and old["premium_bp"].notna().any():
+                premium = old["premium_bp"].dropna().rename("premium")
+                alerts.append(f"Prime AAA : repli sur la derniere valeur connue ({premium.index.max().date()}), donnees non rafraichies")
+                print("REPLI", alerts[-1])
+        except Exception as e2:  # noqa: BLE001
+            print(f"Pas de cache de prime utilisable : {str(e2)[:100]}")
     try:
         ciss, mp = fetch_ciss()
         print("OK    CISS zone euro : series trouvees")
