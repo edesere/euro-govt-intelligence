@@ -1,6 +1,6 @@
 key,titre,role,debut,fin,n
-CISS.D.U2.Z0Z.4F.EC.SOV_EWN.IDX,"Euro area (changing composition), Correlation and equal-country weights, Index",other,2000-01-05,2026-12-16,7031
-CISS.D.U2.Z0Z.4F.EC.SOV_GDPWN.IDX,"Euro area (changing composition), Correlation and real GDP-country weights average, Index",other,2000-01-05,2026-12-16,7031
+CISS.D.U2.Z0Z.4F.EC.SOV_EWN.IDX,"Euro area (changing composition), Correlation and equal-country weights, Index",other,2000-01-05,2026-12-18,7033
+CISS.D.U2.Z0Z.4F.EC.SOV_GDPWN.IDX,"Euro area (changing composition), Correlation and real GDP-country weights average, Index",other,2000-01-05,2026-12-18,7033
 CISS.D.U2.Z0Z.4F.EC.SS_BM.CON,"Euro area (changing composition), Stress subindice - Bond Market - realised volatility of the German 10-year benchmark government bond index, yield spread between A-rated non-financial corporations and government bonds (7-year maturity bracket), and 10-year interest rate swap spread, Contribution",bond_old,1999-01-08,2025-05-02,1374
 CISS.D.U2.Z0Z.4F.EC.SS_BMN.CON,"Euro area (changing composition), Contribution from bond market subindex, Contribution",bond,1999-01-01,2026-12-18,7296
 CISS.D.U2.Z0Z.4F.EC.SS_CI.IDX,"Euro area (changing composition), Systemic Stress Composite Indicator, Index",composite_old,1999-01-08,2025-05-02,1374
