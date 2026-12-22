@@ -1,8 +1,7 @@
 {
-  "telecharge_le": "2026-12-22T12:56:26+00:00",
+  "telecharge_le": "2026-12-22T15:51:58+00:00",
   "composantes": {
     "full": [
-      "premium",
       "equity",
       "fi",
       "mm",
@@ -14,6 +13,8 @@
       "mm"
     ]
   },
-  "derniere_date": "2026-12-21",
-  "alertes": []
+  "derniere_date": "2026-12-18",
+  "alertes": [
+    "ECHEC prime AAA : echec apres 3 essais : 504 Server Error: Gateway Time-out for url: https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_C.SV_C_YM.SR_10Y?for"
+  ]
 }
