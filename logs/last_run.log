@@ -1,4 +1,4 @@
-Execution du 22/12/2026 15:32 - python 3.11.18
+Execution du 22/12/2026 16:06 - python 3.11.18
 
 ==============================================================================
 TESTS RENDEMENTS (HORS LIGNE)   (tests/test_yields.py)
@@ -45,12 +45,12 @@ Verification du 22/12/2026
 
 [OK    ] BCE        Rendement 10 ans DE (IRS mensuel)
            derniere date: 2026-11-01 | n=443 | age 51 j (seuil 70) debut 1990-01, valeurs hors plage: 0
-[OK    ] BCE        Rendement 10 ans FR (IRS mensuel)
-           derniere date: 2026-11-01 | n=491 | age 51 j (seuil 70) debut 1986-01, valeurs hors plage: 0
+[ECHEC ] BCE        Rendement 10 ans FR (IRS mensuel)
+           derniere date: - | n=0 | 504 Server Error: Gateway Time-out for url: https://data-api.ecb.europa.eu/service/data/IRS/M.FR.L.L40.CI.0000.EUR.N.Z?format=csvd
 [OK    ] BCE        Rendement 10 ans IT (IRS mensuel)
            derniere date: 2026-11-01 | n=429 | age 51 j (seuil 70) debut 1991-03, valeurs hors plage: 0
-[OK    ] BCE        Rendement 10 ans ES (IRS mensuel)
-           derniere date: 2026-11-01 | n=421 | age 51 j (seuil 70) debut 1991-11, valeurs hors plage: 0
+[ECHEC ] BCE        Rendement 10 ans ES (IRS mensuel)
+           derniere date: - | n=0 | 503 Server Error: Service Temporarily Unavailable for url: https://data-api.ecb.europa.eu/service/data/IRS/M.ES.L.L40.CI.0000.EUR.
 [ECHEC ] FRED/OCDE  Rendement 10 ans DE (controle croise)
            derniere date: - | n=0 | HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=90)
 [ECHEC ] FRED/OCDE  Rendement 10 ans FR (controle croise)
@@ -77,14 +77,34 @@ Verification du 22/12/2026
            derniere date: 2026-11-01 | n=236 | pays le moins a jour: age 51 j (seuil 60). dernier par pays: DE=2026-11, ES=2026-11, FR=2026-11, IT=2026-11
 [ECHEC ] BCE        Courbe des taux zone euro 10 ans, AAA (quotidien)
            derniere date: - | n=0 | 504 Server Error: Gateway Time-out for url: https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y?format
-[OK    ] BCE        Courbe des taux zone euro 10 ans, tous emetteurs (quotidien)
-           derniere date: 2026-12-21 | n=280 | age 1 j (seuil 7)
-[ECHEC ] BCE        CISS (stress systemique)
-           derniere date: - | n=0 | HTTPSConnectionPool(host='data-api.ecb.europa.eu', port=443): Read timed out. (read timeout=90)
+[ECHEC ] BCE        Courbe des taux zone euro 10 ans, tous emetteurs (quotidien)
+           derniere date: - | n=0 | 504 Server Error: Gateway Time-out for url: https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_C.SV_C_YM.SR_10Y?format
+[OK    ] BCE        CISS CISS.D.DE.Z0Z.4F.EC.SOV_CIN.IDX
+           derniere date: 2026-12-18 | n=41 | age 4 j (seuil 10)
+[OK    ] BCE        CISS CISS.D.DE.Z0Z.4F.EC.SS_CIN.IDX
+           derniere date: 2026-12-21 | n=42 | age 1 j (seuil 10)
+[OK    ] BCE        CISS CISS.D.ES.Z0Z.4F.EC.SOV_CIN.IDX
+           derniere date: 2026-12-18 | n=41 | age 4 j (seuil 10)
+[OK    ] BCE        CISS CISS.D.ES.Z0Z.4F.EC.SS_CIN.IDX
+           derniere date: 2026-12-21 | n=42 | age 1 j (seuil 10)
+[OK    ] BCE        CISS CISS.D.FR.Z0Z.4F.EC.SOV_CIN.IDX
+           derniere date: 2026-12-18 | n=41 | age 4 j (seuil 10)
+[OK    ] BCE        CISS CISS.D.FR.Z0Z.4F.EC.SS_CIN.IDX
+           derniere date: 2026-12-18 | n=41 | age 4 j (seuil 10)
+[OK    ] BCE        CISS CISS.D.IT.Z0Z.4F.EC.SOV_CIN.IDX
+           derniere date: 2026-12-18 | n=41 | age 4 j (seuil 10)
+[OK    ] BCE        CISS CISS.D.IT.Z0Z.4F.EC.SS_CIN.IDX
+           derniere date: 2026-12-18 | n=41 | age 4 j (seuil 10)
+[OK    ] BCE        CISS CISS.D.U2.Z0Z.4F.EC.SOV_EWN.IDX
+           derniere date: 2026-12-18 | n=41 | age 4 j (seuil 10)
+[OK    ] BCE        CISS CISS.D.U2.Z0Z.4F.EC.SOV_GDPWN.IDX
+           derniere date: 2026-12-18 | n=41 | age 4 j (seuil 10)
+[OK    ] BCE        CISS CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX
+           derniere date: 2026-12-18 | n=41 | age 4 j (seuil 10)
 [OK    ] BCE        Discours (CSV)
            derniere date: 2026-11-30 | n=3094 | age 22 j (seuil 60) colonnes: ['date', 'speakers', 'title', 'subtitle', 'contents'] ; texte integral: oui
 
-Resume : {'OK': 14, 'ECHEC': 6}
+Resume : {'OK': 22, 'ECHEC': 8}
 Ecrit : logs/verification_donnees.csv
 
 ==============================================================================
@@ -222,7 +242,7 @@ Ecrit : data/processed/macro_monthly.csv et macro_meta.json
 ==============================================================================
 ETAPE 3 : INDICE DE STRESS   (pipeline/fetch_stress.py)
 ==============================================================================
-ECHEC prime AAA : echec apres 3 essais : 504 Server Error: Gateway Time-out for url: https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_C.SV_C_YM.SR_10Y?for
+OK    prime AAA : 2004-09-06 -> 2026-12-21 (n=5700), dernier 58.1 bp
 OK    CISS zone euro : series trouvees
                               key                                                                                                                                                                                                                                                                                                                                                                                                         titre          role      debut        fin     n
   CISS.D.U2.Z0Z.4F.EC.SOV_EWN.IDX                                                                                                                                                                                                                                                                                                                                Euro area (changing composition), Correlation and equal-country weights, Index         other 2000-01-05 2026-12-18  7033
@@ -242,22 +262,21 @@ CISS.D.U2.Z0Z.4F.EC.SOV_GDPWN.IDX                                               
     CISS.D.U2.Z0Z.4F.EC.SS_MM.CON                                                                                                           Euro area (changing composition), Stress subindice - Money Market - realised volatility of the 3-month Euribor rate, interest rate spread between 3-month Euribor and 3-month French T-bills, and monetary Financial Institutions (MFI) emergency lending at Eurosystem central banks, Contribution        mm_old 1999-01-08 2025-05-02  1374
    CISS.D.U2.Z0Z.4F.EC.SS_MMN.CON                                                                                                                                                                                                                                                                                                                       Euro area (changing composition), Contribution from money market subindex, Contribution            mm 1999-01-01 2026-12-18  7296
 
-Composantes utilisees : {'full': ['equity', 'fi', 'mm', 'bond'], 'exsov': ['equity', 'fi', 'mm']}
-Derniere date quotidienne : 2026-12-18
-             stress_full_simple  stress_full_corr  stress_exsov_simple  stress_exsov_corr  ciss_composite
-TIME_PERIOD                                                                                              
-2026-12-16                0.221             0.048                0.224              0.050           0.010
-2026-12-17                0.265             0.069                0.252              0.063           0.015
-2026-12-18                0.239             0.057                0.228              0.051           0.015
+Composantes utilisees : {'full': ['premium', 'equity', 'fi', 'mm', 'bond'], 'exsov': ['equity', 'fi', 'mm']}
+Derniere date quotidienne : 2026-12-21
+             stress_full_simple  stress_full_corr  stress_exsov_simple  stress_exsov_corr  premium_bp  ciss_composite
+TIME_PERIOD                                                                                                          
+2026-12-17                0.318             0.099                0.252              0.063      58.064           0.015
+2026-12-18                0.296             0.086                0.228              0.051      57.550           0.015
+2026-12-21                  NaN               NaN                  NaN                NaN      58.096             NaN
 
 === Controle de coherence (le pic doit tomber sur les crises connues) ===
-stress_full_simple       crise 2011-2012: max 0.94 (2011-11) | covid mars 2020: max 0.93 (2020-04) | choc 2022: max 0.94 (2022-10) | calme 2017-2018: moyenne 0.29
-stress_full_corr         crise 2011-2012: max 0.87 (2011-11) | covid mars 2020: max 0.86 (2020-04) | choc 2022: max 0.89 (2022-10) | calme 2017-2018: moyenne 0.10
+stress_full_simple       crise 2011-2012: max 0.95 (2011-11) | covid mars 2020: max 0.91 (2020-04) | choc 2022: max 0.92 (2022-10) | calme 2017-2018: moyenne 0.36
+stress_full_corr         crise 2011-2012: max 0.90 (2011-11) | covid mars 2020: max 0.82 (2020-04) | choc 2022: max 0.84 (2022-10) | calme 2017-2018: moyenne 0.14
 stress_exsov_simple      crise 2011-2012: max 0.94 (2011-11) | covid mars 2020: max 0.93 (2020-04) | choc 2022: max 0.94 (2022-10) | calme 2017-2018: moyenne 0.27
 stress_exsov_corr        crise 2011-2012: max 0.88 (2011-11) | covid mars 2020: max 0.87 (2020-04) | choc 2022: max 0.88 (2022-10) | calme 2017-2018: moyenne 0.09
 
-Alertes : 
-  - ECHEC prime AAA : echec apres 3 essais : 504 Server Error: Gateway Time-out for url: https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_C.SV_C_YM.SR_10Y?for
+Alertes : aucune
 Ecrit : data/processed/stress_daily.csv, stress_monthly.csv, ciss_series_map.csv, stress_meta.json
 
 ==============================================================================
@@ -460,4 +479,4 @@ RESUME
   [OK] etape 6 : tests BCE (variable du modele / residu)  (code 0)
   [OK] etape 7 : politique (EPU, elections)  (code 0)
 
-Journal : /home/runner/work/euro-govt-intelligence/euro-govt-intelligence/logs/run_20261222_1532.log
+Journal : /home/runner/work/euro-govt-intelligence/euro-govt-intelligence/logs/run_20261222_1606.log
