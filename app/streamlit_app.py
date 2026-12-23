@@ -158,6 +158,8 @@ spc = read(PROC / "ecb_speeches_scored.csv", parse_dates=["date"])
 ecbA = read(RES / "ecb_tests.csv")
 ecbB = read(RES / "ecb_residual_corr.csv")
 ecbV = read(RES / "ecb_variants.csv")
+ecbV2 = read(RES / "ecb_variants_r2.csv")
+ecbEv = read(RES / "ecb_event_study.csv")
 try:
     ecbL = json.load(open(RES / "ecb_learned_summary.json"))
 except Exception:  # noqa: BLE001
@@ -511,7 +513,11 @@ with tab6:
     else:
         E = ecb.set_index("month")["hawk_net_3m"].dropna()
         mu, sg = E.mean(), E.std()
-        Z = ecb.set_index("month")["hawk_z_3m"].dropna() if "hawk_z_3m" in ecb else pd.Series(dtype=float)
+        if "hawk_spkadj_3m" in ecb:      # tone vs what each speaker usually says, in units of its own recent spread (past only)
+            A_ = ecb.set_index("month")["hawk_spkadj_3m"]
+            Z = (A_ / A_.shift(1).rolling(60, min_periods=24).std()).dropna()
+        else:
+            Z = pd.Series(dtype=float)
         Et = E[E.index <= t]
         cur = Et.iloc[-1] if len(Et) else np.nan
         Zt = Z[Z.index <= t]
@@ -519,12 +525,12 @@ with tab6:
             zc = Zt.iloc[-1] if len(Zt) else (cur - mu) / sg
             lab = "🦅 rather hawkish" if zc > 0.5 else ("🕊️ rather dovish" if zc < -0.5 else "⚖️ neutral")
             c1, c2 = st.columns([1, 2])
-            c1.metric(f"Tone in {fm(Et.index[-1])}", lab, help="3-month average, compared with the ECB's own usual tone over the previous 5 years.")
-            c2.markdown(f"Raw index **{cur:+.2f}** (−1 very dovish, +1 very hawkish). Compared with the ECB's **usual tone of the past 5 years** it is "
-                        f"**{zc:+.1f} standard deviations** from normal. The raw scale leans dovish (average {mu:+.2f} since 1999), "
-                        "so the useful reading is *relative to the usual level*. "
+            c1.metric(f"Tone in {fm(Et.index[-1])}", lab, help="3-month average of each speech's tone minus what its speaker usually says (past speeches only).")
+            c2.markdown(f"The reading compares each speech with **what its speaker usually says** (so a month with many naturally hawkish speakers does not look hawkish by itself). "
+                        f"Latest value: **{zc:+.1f}** typical deviations from normal. For reference, the raw phrase index is {cur:+.2f}, on a scale that leans dovish "
+                        f"(average {mu:+.2f} since 1999). "
                         f"{'The ECB is speaking more firmly than usual: it stresses the inflation risk.' if zc > 0.5 else ('The ECB is speaking more softly than usual: it stresses support for the economy.' if zc < -0.5 else 'The tone is close to its recent norm.')}")
-        view = st.radio("Chart", ["Compared with usual level (recommended)", "Raw index"], horizontal=True, key="ecb_view") if len(Z) else "Raw index"
+        view = st.radio("Chart", ["Compared with what speakers usually say (recommended)", "Raw phrase index"], horizontal=True, key="ecb_view") if len(Z) else "Raw phrase index"
         rel = view.startswith("Compared")
         Y = Z if rel else E
         figE = go.Figure()
@@ -540,9 +546,9 @@ with tab6:
             figE.add_vline(x=t, line=dict(color="#257de0", width=1.5, dash="dot"))
         base_layout(figE, 330)
         figE.update_xaxes(range=[Y.index.min(), Y.index.max()])
-        figE.update_layout(showlegend=False, yaxis_title=("← dovish than usual · hawkish than usual →" if rel else "← dovish · hawkish →"))
+        figE.update_layout(showlegend=False, yaxis_title=("← softer than usual · firmer than usual →" if rel else "← dovish · hawkish →"))
         st.plotly_chart(figE, width="stretch")
-        st.caption(("Zero = the ECB's usual tone over the previous 5 years (computed with past data only). " if rel else
+        st.caption(("Zero = what speakers usually say (computed with past speeches only); the scale is the typical size of recent deviations. " if rel else
                     "Grey dotted line: average since 1999. ") +
                    "Grey areas: well-known episodes used as a check (the index should sit on the right side there).")
 
@@ -642,6 +648,36 @@ with tab6:
                                 f"has a correlation of {ecbL['corr_test_learned_same_speeches']:+.2f} with later rate moves, versus **{ecbL['corr_test_lexicon_same_speeches']:+.2f}** for the phrase lexicon on the same speeches. "
                                 "Its top words are dates and meeting names, i.e. it memorised the past instead of learning monetary language.")
                 st.caption("Nine variants were compared: with that many tries, one apparent success could be luck, so a variant had to beat the best random shift, pass all four episodes and have a confidence interval excluding 0.")
+        if ecbV2 is not None:
+            with st.expander("Second round: better reading of each sentence (4 more variants + a market check)"):
+                NM2 = {"hawk_base_3m": "Current phrase index", "hawk_z_3m": "Standardised vs usual level", "hawk_dir_3m": "+ direction rules",
+                       "hawk_topic_3m": "+ weight by monetary-policy content", "hawk_spkadj_3m": "+ minus the speaker's usual tone",
+                       "hawk_all_3m": "All three together"}
+                W = ecbV2.copy()
+                tb2 = pd.DataFrame({"Variant": W.variante.map(NM2),
+                                    "Speeches scored": W.couverture_variante.map(lambda x: f"{x * 100:.0f}%"),
+                                    "Episodes right (of 4)": W.episodes_ok_sur_4.map(lambda x: f"{x:.0f}"),
+                                    "Link with gap to fair value": [f"{a:+.2f}  [{b:+.2f}, {c:+.2f}]" for a, b, c in zip(W.corr_residu, W.ic95_bas, W.ic95_haut)],
+                                    "Improves the model?": ["yes" if k else "no" for k in W.retenue_regle]})
+                st.dataframe(tb2, hide_index=True, width="stretch")
+                st.markdown("**New rules:** a topic and a direction word close together count as a signal (\"inflation has risen\" is hawkish, \"growth is slowing\" dovish, "
+                            "a negation flips it), speeches that are not in English are dropped, and each speech can be compared with what its speaker usually says.")
+                st.markdown("- **Coverage rises from 55% to 68% of speeches** while all four known episodes are still on the right side.\n"
+                            "- **Still nothing that improves the spread model:** no variant beats randomly shifted copies of itself.")
+                if ecbEv is not None and len(ecbEv):
+                    E1 = ecbEv[(ecbEv.sous_echantillon == "tous")].set_index("ton")
+                    nm_t = {"net": "Phrases only", "net_dir": "+ direction rules", "net_dir_adj": "+ minus speaker's usual tone"}
+                    ev = pd.DataFrame({"Tone measure": [nm_t.get(i, i) for i in E1.index],
+                                       "Speeches": E1.n.values,
+                                       "Move of 2-year yield per +1 of tone (bp)": [f"{x:+.2f}" for x in E1.pente_pb_par_unite],
+                                       "Chance it is luck (p)": [f"{x:.2f}" for x in E1.p_permutation]})
+                    st.markdown("**Market check.** Does a speech's tone move the euro 2-year yield (which reflects expected ECB rates) in the next two days?")
+                    st.dataframe(ev, hide_index=True, width="stretch")
+                    st.markdown("The sign is right everywhere and each refinement helps a little (the effect grows from phrases only, to direction rules, to speaker-adjusted), "
+                                "but **no result is clearly distinguishable from luck** (p above 0.05), and the size is tiny, under 1 basis point per full unit of tone. "
+                                "Speeches are rarely news for markets. The speaker-adjusted version is shown above because it covers more speeches and avoids composition effects, "
+                                "**not because it forecasts**.")
+                st.caption("Permutation test: the same tones shuffled within each year. About 15 comparisons were made, so isolated p-values near 0.05 should not be over-read.")
         with st.expander("Limits of this indicator"):
             st.markdown("- It is a **phrase counter**, not real understanding of the text: it does not detect irony or nuance.\n"
                         "- It counts what is said, not what is decided (rate decisions have their own effect).\n"
