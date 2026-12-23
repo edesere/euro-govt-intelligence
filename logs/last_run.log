@@ -1,4 +1,4 @@
-Execution du 22/12/2026 16:06 - python 3.11.18
+Execution du 23/12/2026 12:18 - python 3.11.18
 
 ==============================================================================
 TESTS RENDEMENTS (HORS LIGNE)   (tests/test_yields.py)
@@ -41,16 +41,16 @@ ok  - cles BCE reelles (nouveau CISS)
 VERIFICATION DE TOUTES LES SOURCES   (pipeline/verify_all.py)
 ==============================================================================
 
-Verification du 22/12/2026
+Verification du 23/12/2026
 
 [OK    ] BCE        Rendement 10 ans DE (IRS mensuel)
-           derniere date: 2026-11-01 | n=443 | age 51 j (seuil 70) debut 1990-01, valeurs hors plage: 0
-[ECHEC ] BCE        Rendement 10 ans FR (IRS mensuel)
-           derniere date: - | n=0 | 504 Server Error: Gateway Time-out for url: https://data-api.ecb.europa.eu/service/data/IRS/M.FR.L.L40.CI.0000.EUR.N.Z?format=csvd
+           derniere date: 2026-11-01 | n=443 | age 52 j (seuil 70) debut 1990-01, valeurs hors plage: 0
+[OK    ] BCE        Rendement 10 ans FR (IRS mensuel)
+           derniere date: 2026-11-01 | n=491 | age 52 j (seuil 70) debut 1986-01, valeurs hors plage: 0
 [OK    ] BCE        Rendement 10 ans IT (IRS mensuel)
-           derniere date: 2026-11-01 | n=429 | age 51 j (seuil 70) debut 1991-03, valeurs hors plage: 0
-[ECHEC ] BCE        Rendement 10 ans ES (IRS mensuel)
-           derniere date: - | n=0 | 503 Server Error: Service Temporarily Unavailable for url: https://data-api.ecb.europa.eu/service/data/IRS/M.ES.L.L40.CI.0000.EUR.
+           derniere date: 2026-11-01 | n=429 | age 52 j (seuil 70) debut 1991-03, valeurs hors plage: 0
+[OK    ] BCE        Rendement 10 ans ES (IRS mensuel)
+           derniere date: 2026-11-01 | n=421 | age 52 j (seuil 70) debut 1991-11, valeurs hors plage: 0
 [ECHEC ] FRED/OCDE  Rendement 10 ans DE (controle croise)
            derniere date: - | n=0 | HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=90)
 [ECHEC ] FRED/OCDE  Rendement 10 ans FR (controle croise)
@@ -60,51 +60,53 @@ Verification du 22/12/2026
 [ECHEC ] FRED/OCDE  Rendement 10 ans ES (controle croise)
            derniere date: - | n=0 | HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=90)
 [OK    ] Eurostat   Dette publique % PIB (annuel) [gov_10dd_edpt1]
-           derniere date: 2025-12-31 | n=24 | pays le moins a jour: age 356 j (seuil 800). dernier par pays: DE=2025-12, ES=2025-12, FR=2025-12, IT=2025-12
+           derniere date: 2025-12-31 | n=24 | pays le moins a jour: age 357 j (seuil 800). dernier par pays: DE=2025-12, ES=2025-12, FR=2025-12, IT=2025-12
 [OK    ] Eurostat   Deficit % PIB (annuel) [gov_10dd_edpt1]
-           derniere date: 2025-12-31 | n=24 | pays le moins a jour: age 356 j (seuil 800). dernier par pays: DE=2025-12, ES=2025-12, FR=2025-12, IT=2025-12
+           derniere date: 2025-12-31 | n=24 | pays le moins a jour: age 357 j (seuil 800). dernier par pays: DE=2025-12, ES=2025-12, FR=2025-12, IT=2025-12
 [OK    ] Eurostat   Dette publique % PIB (trimestriel) [gov_10q_ggdebt]
-           derniere date: 2026-06-30 | n=72 | pays le moins a jour: age 175 j (seuil 240). dernier par pays: DE=2026-06, ES=2026-06, FR=2026-06, IT=2026-06
+           derniere date: 2026-06-30 | n=72 | pays le moins a jour: age 176 j (seuil 240). dernier par pays: DE=2026-06, ES=2026-06, FR=2026-06, IT=2026-06
 [OK    ] Eurostat   PIB croissance trimestrielle [namq_10_gdp]
-           derniere date: 2026-09-30 | n=76 | pays le moins a jour: age 83 j (seuil 150). dernier par pays: DE=2026-09, ES=2026-09, FR=2026-09, IT=2026-09
+           derniere date: 2026-09-30 | n=76 | pays le moins a jour: age 84 j (seuil 150). dernier par pays: DE=2026-09, ES=2026-09, FR=2026-09, IT=2026-09
 [OK    ] Eurostat   Chomage mensuel [une_rt_m]
-           derniere date: 2026-10-01 | n=232 | pays le moins a jour: age 82 j (seuil 90). dernier par pays: DE=2026-10, ES=2026-10, FR=2026-10, IT=2026-10
+           derniere date: 2026-10-01 | n=232 | pays le moins a jour: age 83 j (seuil 90). dernier par pays: DE=2026-10, ES=2026-10, FR=2026-10, IT=2026-10
 [OK    ] Eurostat   Production industrielle [sts_inpr_m]
-           derniere date: 2026-10-01 | n=560 | pays le moins a jour: age 82 j (seuil 100). dernier par pays: DE=2026-10, ES=2026-10, FR=2026-10, IT=2026-10
+           derniere date: 2026-10-01 | n=560 | pays le moins a jour: age 83 j (seuil 100). dernier par pays: DE=2026-10, ES=2026-10, FR=2026-10, IT=2026-10
 [OK    ] Eurostat   HICP indice (ECOICOP 2, base 2025=100) [prc_hicp_minr]
-           derniere date: 2026-11-01 | n=236 | pays le moins a jour: age 51 j (seuil 70). dernier par pays: DE=2026-11, ES=2026-11, FR=2026-11, IT=2026-11
+           derniere date: 2026-11-01 | n=236 | pays le moins a jour: age 52 j (seuil 70). dernier par pays: DE=2026-11, ES=2026-11, FR=2026-11, IT=2026-11
 [OK    ] Eurostat   ESI sentiment economique [ei_bssi_m_r2]
-           derniere date: 2026-11-01 | n=236 | pays le moins a jour: age 51 j (seuil 60). dernier par pays: DE=2026-11, ES=2026-11, FR=2026-11, IT=2026-11
-[ECHEC ] BCE        Courbe des taux zone euro 10 ans, AAA (quotidien)
-           derniere date: - | n=0 | 504 Server Error: Gateway Time-out for url: https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y?format
-[ECHEC ] BCE        Courbe des taux zone euro 10 ans, tous emetteurs (quotidien)
-           derniere date: - | n=0 | 504 Server Error: Gateway Time-out for url: https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_C.SV_C_YM.SR_10Y?format
+           derniere date: 2026-11-01 | n=236 | pays le moins a jour: age 52 j (seuil 60). dernier par pays: DE=2026-11, ES=2026-11, FR=2026-11, IT=2026-11
+[OK    ] BCE        Courbe des taux zone euro 10 ans, AAA (quotidien)
+           derniere date: 2026-12-22 | n=280 | age 1 j (seuil 7)
+[OK    ] BCE        Courbe des taux zone euro 10 ans, tous emetteurs (quotidien)
+           derniere date: 2026-12-22 | n=280 | age 1 j (seuil 7)
+[OK    ] BCE        Prime tous emetteurs - AAA (bp, calculee)
+           derniere date: 2026-12-22 | n=280 | dernier: 59.6 bp ; min/max sur la periode: 33.7/71.9
 [OK    ] BCE        CISS CISS.D.DE.Z0Z.4F.EC.SOV_CIN.IDX
-           derniere date: 2026-12-18 | n=41 | age 4 j (seuil 10)
+           derniere date: 2026-12-18 | n=40 | age 5 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.DE.Z0Z.4F.EC.SS_CIN.IDX
-           derniere date: 2026-12-21 | n=42 | age 1 j (seuil 10)
+           derniere date: 2026-12-21 | n=41 | age 2 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.ES.Z0Z.4F.EC.SOV_CIN.IDX
-           derniere date: 2026-12-18 | n=41 | age 4 j (seuil 10)
+           derniere date: 2026-12-18 | n=40 | age 5 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.ES.Z0Z.4F.EC.SS_CIN.IDX
-           derniere date: 2026-12-21 | n=42 | age 1 j (seuil 10)
+           derniere date: 2026-12-21 | n=41 | age 2 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.FR.Z0Z.4F.EC.SOV_CIN.IDX
-           derniere date: 2026-12-18 | n=41 | age 4 j (seuil 10)
+           derniere date: 2026-12-18 | n=40 | age 5 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.FR.Z0Z.4F.EC.SS_CIN.IDX
-           derniere date: 2026-12-18 | n=41 | age 4 j (seuil 10)
+           derniere date: 2026-12-18 | n=40 | age 5 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.IT.Z0Z.4F.EC.SOV_CIN.IDX
-           derniere date: 2026-12-18 | n=41 | age 4 j (seuil 10)
+           derniere date: 2026-12-18 | n=40 | age 5 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.IT.Z0Z.4F.EC.SS_CIN.IDX
-           derniere date: 2026-12-18 | n=41 | age 4 j (seuil 10)
+           derniere date: 2026-12-18 | n=40 | age 5 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.U2.Z0Z.4F.EC.SOV_EWN.IDX
-           derniere date: 2026-12-18 | n=41 | age 4 j (seuil 10)
+           derniere date: 2026-12-18 | n=40 | age 5 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.U2.Z0Z.4F.EC.SOV_GDPWN.IDX
-           derniere date: 2026-12-18 | n=41 | age 4 j (seuil 10)
+           derniere date: 2026-12-18 | n=40 | age 5 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX
-           derniere date: 2026-12-18 | n=41 | age 4 j (seuil 10)
+           derniere date: 2026-12-18 | n=40 | age 5 j (seuil 10)
 [OK    ] BCE        Discours (CSV)
-           derniere date: 2026-11-30 | n=3094 | age 22 j (seuil 60) colonnes: ['date', 'speakers', 'title', 'subtitle', 'contents'] ; texte integral: oui
+           derniere date: 2026-11-30 | n=3094 | age 23 j (seuil 60) colonnes: ['date', 'speakers', 'title', 'subtitle', 'contents'] ; texte integral: oui
 
-Resume : {'OK': 22, 'ECHEC': 8}
+Resume : {'OK': 27, 'ECHEC': 4}
 Ecrit : logs/verification_donnees.csv
 
 ==============================================================================
@@ -138,38 +140,38 @@ OK    esi        [ei_bssi_m_r2] pays: ['DE', 'ES', 'FR', 'IT']
 
 === Derniere observation par variable et pays ===
       var geo derniere_periode   n      avail  age_jours statut
-   debt_a  DE       2025-12-31  31 2026-04-30        356     OK
-   debt_a  FR       2025-12-31  31 2026-04-30        356     OK
-   debt_a  IT       2025-12-31  31 2026-04-30        356     OK
-   debt_a  ES       2025-12-31  31 2026-04-30        356     OK
-deficit_a  DE       2025-12-31  31 2026-04-30        356     OK
-deficit_a  FR       2025-12-31  31 2026-04-30        356     OK
-deficit_a  IT       2025-12-31  31 2026-04-30        356     OK
-deficit_a  ES       2025-12-31  31 2026-04-30        356     OK
-   debt_q  DE       2026-06-30 106 2026-10-08        175     OK
-   debt_q  FR       2026-06-30 106 2026-10-08        175     OK
-   debt_q  IT       2026-06-30 106 2026-10-08        175     OK
-   debt_q  ES       2026-06-30 110 2026-10-08        175     OK
-  gdp_qoq  DE       2026-09-30 127 2026-11-14         83     OK
-  gdp_qoq  FR       2026-09-30 127 2026-11-14         83     OK
-  gdp_qoq  IT       2026-09-30 122 2026-11-14         83     OK
-  gdp_qoq  ES       2026-09-30 126 2026-11-14         83     OK
-    unemp  DE       2026-10-31 382 2026-12-15         52     OK
-    unemp  FR       2026-10-31 382 2026-12-15         52     OK
-    unemp  IT       2026-10-31 382 2026-12-15         52     OK
-    unemp  ES       2026-10-31 382 2026-12-15         52     OK
- hicp_yoy  DE       2026-11-30 359 2026-12-20         22     OK
- hicp_yoy  FR       2026-11-30 359 2026-12-20         22     OK
- hicp_yoy  IT       2026-11-30 359 2026-12-20         22     OK
- hicp_yoy  ES       2026-11-30 359 2026-12-20         22     OK
-   ip_yoy  DE       2026-10-31 370 2026-12-20         52     OK
-   ip_yoy  FR       2026-10-31 370 2026-12-20         52     OK
-   ip_yoy  IT       2026-10-31 370 2026-12-20         52     OK
-   ip_yoy  ES       2026-10-31 370 2026-12-20         52     OK
-      esi  DE       2026-11-30 383 2026-11-30         22     OK
-      esi  FR       2026-11-30 383 2026-11-30         22     OK
-      esi  IT       2026-11-30 382 2026-11-30         22     OK
-      esi  ES       2026-11-30 383 2026-11-30         22     OK
+   debt_a  DE       2025-12-31  31 2026-04-30        357     OK
+   debt_a  FR       2025-12-31  31 2026-04-30        357     OK
+   debt_a  IT       2025-12-31  31 2026-04-30        357     OK
+   debt_a  ES       2025-12-31  31 2026-04-30        357     OK
+deficit_a  DE       2025-12-31  31 2026-04-30        357     OK
+deficit_a  FR       2025-12-31  31 2026-04-30        357     OK
+deficit_a  IT       2025-12-31  31 2026-04-30        357     OK
+deficit_a  ES       2025-12-31  31 2026-04-30        357     OK
+   debt_q  DE       2026-06-30 106 2026-10-08        176     OK
+   debt_q  FR       2026-06-30 106 2026-10-08        176     OK
+   debt_q  IT       2026-06-30 106 2026-10-08        176     OK
+   debt_q  ES       2026-06-30 110 2026-10-08        176     OK
+  gdp_qoq  DE       2026-09-30 127 2026-11-14         84     OK
+  gdp_qoq  FR       2026-09-30 127 2026-11-14         84     OK
+  gdp_qoq  IT       2026-09-30 122 2026-11-14         84     OK
+  gdp_qoq  ES       2026-09-30 126 2026-11-14         84     OK
+    unemp  DE       2026-10-31 382 2026-12-15         53     OK
+    unemp  FR       2026-10-31 382 2026-12-15         53     OK
+    unemp  IT       2026-10-31 382 2026-12-15         53     OK
+    unemp  ES       2026-10-31 382 2026-12-15         53     OK
+ hicp_yoy  DE       2026-11-30 359 2026-12-20         23     OK
+ hicp_yoy  FR       2026-11-30 359 2026-12-20         23     OK
+ hicp_yoy  IT       2026-11-30 359 2026-12-20         23     OK
+ hicp_yoy  ES       2026-11-30 359 2026-12-20         23     OK
+   ip_yoy  DE       2026-10-31 370 2026-12-20         53     OK
+   ip_yoy  FR       2026-10-31 370 2026-12-20         53     OK
+   ip_yoy  IT       2026-10-31 370 2026-12-20         53     OK
+   ip_yoy  ES       2026-10-31 370 2026-12-20         53     OK
+      esi  DE       2026-11-30 383 2026-11-30         23     OK
+      esi  FR       2026-11-30 383 2026-11-30         23     OK
+      esi  IT       2026-11-30 382 2026-11-30         23     OK
+      esi  ES       2026-11-30 383 2026-11-30         23     OK
 
 === Valeurs manquantes depuis 1999 (colonnes de niveau) ===
 debt_q_DE    18
@@ -194,7 +196,7 @@ debt_q_ES           101.40
 gdp_qoq_DE            0.10
 gdp_qoq_FR           -0.20
 gdp_qoq_IT            0.10
-gdp_qoq_ES            0.60
+gdp_qoq_ES            0.70
 unemp_DE              4.10
 unemp_FR              8.30
 unemp_IT              6.50
@@ -225,7 +227,7 @@ d_esi_IT              2.30
 d_esi_ES              8.80
 d_gdp_qoq_FR         -0.30
 d_gdp_qoq_IT          0.00
-d_gdp_qoq_ES          0.50
+d_gdp_qoq_ES          0.60
 d_hicp_yoy_FR         0.47
 d_hicp_yoy_IT         2.92
 d_hicp_yoy_ES         1.43
@@ -242,7 +244,7 @@ Ecrit : data/processed/macro_monthly.csv et macro_meta.json
 ==============================================================================
 ETAPE 3 : INDICE DE STRESS   (pipeline/fetch_stress.py)
 ==============================================================================
-OK    prime AAA : 2004-09-06 -> 2026-12-21 (n=5700), dernier 58.1 bp
+OK    prime AAA : 2004-09-06 -> 2026-12-22 (n=5701), dernier 59.6 bp
 OK    CISS zone euro : series trouvees
                               key                                                                                                                                                                                                                                                                                                                                                                                                         titre          role      debut        fin     n
   CISS.D.U2.Z0Z.4F.EC.SOV_EWN.IDX                                                                                                                                                                                                                                                                                                                                Euro area (changing composition), Correlation and equal-country weights, Index         other 2000-01-05 2026-12-18  7033
@@ -263,12 +265,12 @@ CISS.D.U2.Z0Z.4F.EC.SOV_GDPWN.IDX                                               
    CISS.D.U2.Z0Z.4F.EC.SS_MMN.CON                                                                                                                                                                                                                                                                                                                       Euro area (changing composition), Contribution from money market subindex, Contribution            mm 1999-01-01 2026-12-18  7296
 
 Composantes utilisees : {'full': ['premium', 'equity', 'fi', 'mm', 'bond'], 'exsov': ['equity', 'fi', 'mm']}
-Derniere date quotidienne : 2026-12-21
+Derniere date quotidienne : 2026-12-22
              stress_full_simple  stress_full_corr  stress_exsov_simple  stress_exsov_corr  premium_bp  ciss_composite
 TIME_PERIOD                                                                                                          
-2026-12-17                0.318             0.099                0.252              0.063      58.064           0.015
 2026-12-18                0.296             0.086                0.228              0.051      57.550           0.015
 2026-12-21                  NaN               NaN                  NaN                NaN      58.096             NaN
+2026-12-22                  NaN               NaN                  NaN                NaN      59.617             NaN
 
 === Controle de coherence (le pic doit tomber sur les crises connues) ===
 stress_full_simple       crise 2011-2012: max 0.95 (2011-11) | covid mars 2020: max 0.91 (2020-04) | choc 2022: max 0.92 (2022-10) | calme 2017-2018: moyenne 0.36
@@ -365,16 +367,16 @@ Valeurs manquantes (%) : {'d_debt_a': 0.0, 'd_debt_q': 5.4, 'd_deficit_a': 0.0, 
 
 === Metriques hors echantillon (tous pays) ===
       groupe pays   n  rmse_enet  mae_enet  rmse_xgb  mae_xgb  rmse_naif  mae_naif  rmse_moy  mae_moy  rmse_vs_naif_enet  rmse_vs_moy_enet  rmse_vs_naif_xgb  rmse_vs_moy_xgb
-        full tous 645     67.032    48.786    46.095   29.707     18.484    10.855   105.426   63.018              3.626             0.636             2.494            0.437
+        full tous 645     67.032    48.787    46.095   29.707     18.484    10.855   105.426   63.018              3.626             0.636             2.494            0.437
     pre_2012 tous 126     98.958    66.496    71.166   46.878     30.514    19.337   170.708  126.438              3.243             0.580             2.332            0.417
-   post_2012 tous 513     53.305    43.168    36.474   24.951     13.905     8.607    73.129   44.572              3.833             0.729             2.623            0.499
+   post_2012 tous 513     53.305    43.169    36.474   24.951     13.905     8.607    73.129   44.572              3.833             0.729             2.623            0.499
 qe_2015_2022 tous 264     48.804    35.974    33.951   22.908     13.860     8.630    46.231   29.282              3.521             1.056             2.450            0.734
-     hors_qe tous 381     77.177    57.664    52.899   34.419     21.102    12.396   131.663   86.393              3.657             0.586             2.507            0.402
+     hors_qe tous 381     77.177    57.665    52.899   34.419     21.102    12.396   131.663   86.393              3.657             0.586             2.507            0.402
 
 === Fenetre glissante vs croissante ===
                 groupe pays   n  rmse_enet  mae_enet  rmse_xgb  mae_xgb  rmse_naif  mae_naif  rmse_moy  mae_moy  rmse_vs_naif_enet  rmse_vs_moy_enet  rmse_vs_naif_xgb  rmse_vs_moy_xgb
 fenetre_glissante_120m tous 645     63.580    46.012    44.505   28.761     18.484    10.855   105.426   63.018              3.440             0.603             2.408            0.422
-    fenetre_croissante tous 645     67.032    48.786    46.095   29.707     18.484    10.855   105.426   63.018              3.626             0.636             2.494            0.437
+    fenetre_croissante tous 645     67.032    48.787    46.095   29.707     18.484    10.855   105.426   63.018              3.626             0.636             2.494            0.437
 
 Meilleur modele (RMSE hors echantillon) : xgb
 Correlation moyenne residu_t / variation du spread a 6 mois (enet) : -0.06
@@ -402,7 +404,7 @@ Elastic Net (coefficients standardises) :
 d_deficit_a              -2.16  2.16
       d_esi             -21.58 21.58
   d_gdp_qoq              -2.24  2.24
- d_hicp_yoy               2.55  2.55
+ d_hicp_yoy               2.56  2.56
    d_ip_yoy              -9.57  9.57
     d_unemp              50.55 50.55
      stress               9.42  9.42
@@ -479,4 +481,4 @@ RESUME
   [OK] etape 6 : tests BCE (variable du modele / residu)  (code 0)
   [OK] etape 7 : politique (EPU, elections)  (code 0)
 
-Journal : /home/runner/work/euro-govt-intelligence/euro-govt-intelligence/logs/run_20261222_1606.log
+Journal : /home/runner/work/euro-govt-intelligence/euro-govt-intelligence/logs/run_20261223_1218.log
