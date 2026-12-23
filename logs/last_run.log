@@ -1,4 +1,4 @@
-Execution du 23/12/2026 12:45 - python 3.11.18
+Execution du 23/12/2026 13:49 - python 3.11.18
 
 ==============================================================================
 TESTS RENDEMENTS (HORS LIGNE)   (tests/test_yields.py)
@@ -303,14 +303,14 @@ ETAPE 3B : INDICE HAWKISH/DOVISH DES DISCOURS BCE   (pipeline/fetch_speeches.py)
 ==============================================================================
 2855 discours charges (1999-01-14 -> 2026-11-30)
 Discours notes (>=3 expressions) : 1517 / 2855
-            n_speeches  n_terms  hawk_net  hawk_net_spk  hawk_net_3m  hawk_base_3m  hawk_spk_3m  hawk_centred_3m  hawk_z_3m  hawk_spk_z_3m  hawk_surprise_3m  pol_3m  risk_3m  frag_3m
-month                                                                                                                                                                                 
-2026-07-01           3     16.0     0.250         0.250       -0.020        -0.020       -0.020            0.175      0.603          0.603             0.354   0.441    0.741    0.513
-2026-08-01           3     17.0    -1.000        -1.000       -0.345        -0.345       -0.345           -0.160     -0.559         -0.559            -0.026   0.487    1.067    0.990
-2026-09-01           9     44.0     0.182         0.182       -0.189        -0.189       -0.189           -0.010     -0.035         -0.035             0.124   0.753    0.925    0.943
-2026-10-01          13     46.0    -0.043        -0.031       -0.287        -0.287       -0.283           -0.116     -0.426         -0.411             0.001   0.610    0.946    1.070
-2026-11-01          10    117.0    -0.265        -0.292       -0.042        -0.042       -0.047            0.122      0.465          0.446             0.241   0.403    0.669    0.625
-2026-12-01           0      NaN       NaN           NaN       -0.154        -0.154       -0.162            0.003      0.010         -0.019             0.099   0.261    0.715    0.649
+            n_speeches  n_terms  hawk_net  hawk_net_spk  hawk_net_3m  pct_scored_lex  pct_scored_dir  hawk_dir_3m  hawk_topic_3m  hawk_spkadj_3m  hawk_all_3m  hawk_base_3m  hawk_spk_3m  hawk_centred_3m  hawk_z_3m  hawk_spk_z_3m  hawk_surprise_3m  pol_3m  risk_3m  frag_3m
+month                                                                                                                                                                                                                                                                          
+2026-07-01           3     16.0     0.250         0.250       -0.020           0.667           0.667        0.139          0.150           0.268        0.295        -0.020       -0.020            0.175      0.603          0.603             0.354   0.441    0.741    0.513
+2026-08-01           3     17.0    -1.000        -1.000       -0.345           1.000           1.000       -0.186         -0.130          -0.029        0.007        -0.345       -0.345           -0.160     -0.559         -0.559            -0.026   0.487    1.067    0.990
+2026-09-01           9     44.0     0.182         0.182       -0.189           0.444           0.667       -0.051         -0.028           0.118        0.126        -0.189       -0.189           -0.010     -0.035         -0.035             0.124   0.753    0.925    0.943
+2026-10-01          13     46.0    -0.043        -0.031       -0.287           0.538           0.615       -0.080         -0.065           0.104        0.094        -0.287       -0.283           -0.116     -0.426         -0.411             0.001   0.610    0.946    1.070
+2026-11-01          10    117.0    -0.265        -0.292       -0.042           0.800           0.800        0.163          0.194           0.294        0.322        -0.042       -0.047            0.122      0.465          0.446             0.241   0.403    0.669    0.625
+2026-12-01           0      NaN       NaN           NaN       -0.154             NaN             NaN        0.087          0.091           0.225        0.211        -0.154       -0.162            0.003      0.010         -0.019             0.099   0.261    0.715    0.649
 
 Moyenne 1999-2026 de l'indice : -0.363  (0 = neutre, +1 = tres faucon, -1 = tres colombe)
   OK        2011 : hausses de taux (Trichet)           moyenne -0.124  (attendu plus faucon que la moyenne)
@@ -490,58 +490,79 @@ ok  - hawk_z_3m : le futur ne change pas le passe
 ok  - hawk_spk_z_3m : le futur ne change pas le passe
 ok  - hawk_surprise_3m : le futur ne change pas le passe
 ok  - centrage : moyenne proche de 0
+ok  - direction : inflation en hausse = faucon
+ok  - direction : croissance en baisse = colombe
+ok  - direction : negation inverse
+ok  - direction : pas de ponctuation franchie
+ok  - direction : pas de double compte avec le lexique
+ok  - langue : anglais detecte
+ok  - langue : allemand ecarte
+ok  - densite : hors sujet < sujet
+ok  - variante hawk_dir_3m presente
+ok  - variante hawk_topic_3m presente
+ok  - variante hawk_spkadj_3m presente
+ok  - variante hawk_all_3m presente
+ok  - variante pct_scored_dir presente
+ok  - couverture : regles de direction >= lexique seul
+ok  - correction orateur : aucun regard vers le futur
 
-25 tests OK
+40 tests OK
 
 ==============================================================================
-ETAPE 8 : VARIANTES DE L'INDICE BCE (COMPARAISON)   (models/ecb_variants_test.py)
+ETAPE 8 : VARIANTES DE L'INDICE BCE, TOUR 2 (DIRECTION, SUJET, ORATEUR) + ETUDE D'EVENEMENTS   (models/ecb_variants_test.py --round2)
 ==============================================================================
   hawk_base_3m       fait
-  hawk_spk_3m        fait
-  hawk_centred_3m    fait
   hawk_z_3m          fait
-  hawk_spk_z_3m      fait
-  hawk_surprise_3m   fait
-  pol_3m             fait
-  risk_3m            fait
-  frag_3m            fait
+  hawk_dir_3m        fait
+  hawk_topic_3m      fait
+  hawk_spkadj_3m     fait
+  hawk_all_3m        fait
 
 === Variantes de l'indice BCE (memes criteres pour toutes) ===
-                                           0            1                2          3              4                 5       6        7        8
-variante                        hawk_base_3m  hawk_spk_3m  hawk_centred_3m  hawk_z_3m  hawk_spk_z_3m  hawk_surprise_3m  pol_3m  risk_3m  frag_3m
-n_mois                                   336          336              312        312            312               330     336      336      336
-episodes_ok_sur_4                        4.0          4.0              4.0        4.0            4.0               3.0     4.0      NaN      NaN
-corr_avec_base                           1.0        0.999            0.726      0.619          0.628              0.55    0.92   -0.467   -0.276
-corr_residu                              0.2        0.204           -0.046     -0.031         -0.022            -0.068   0.236   -0.248   -0.176
-ic95_bas                               0.086        0.088           -0.168     -0.155         -0.145              -0.2    0.12   -0.355   -0.275
-ic95_haut                              0.323        0.329            0.111      0.127          0.133             0.129   0.347   -0.086   -0.063
-corr_var_residu_3m                     0.042        0.042             0.06      0.052          0.054             0.109   0.024    0.007   -0.043
-corr_taux_futur_6m                     0.082        0.082            0.285      0.351           0.35             0.244   0.085    0.087    0.058
-corr_taux_futur_6m_2015plus            0.398        0.398            0.576      0.621          0.621             0.558    0.39    0.067     0.26
-gain_enet_full_pct                    -0.049       -0.011           -0.881     -0.928         -1.003             0.177   1.635     1.01    0.759
-placebo_max_enet_full_pct              5.569        5.708            2.499      5.042          4.985            -0.008   4.058    1.519    1.261
-gain_xgb_full_pct                     -4.498       -4.608           -5.377     -4.473         -4.694             -3.77  -6.572   -1.476   -3.064
-placebo_max_xgb_full_pct               2.966        3.175           -0.598     -0.764         -1.132            -2.811   1.842    -4.24   -3.303
-gain_enet_post_2012_pct               -0.172         0.01           -1.287     -1.299          -1.35            -0.543   3.836    0.744    1.009
-placebo_max_enet_post_2012_pct         7.998        8.009            0.087      4.395          4.293             0.232   5.917    3.384    2.792
-gain_xgb_post_2012_pct                -4.188       -3.635           -3.037     -2.464         -2.396             -2.32  -6.166   -3.756   -2.742
-placebo_max_xgb_post_2012_pct          1.178        1.587            0.578      4.935          4.153            -3.605   0.993   -2.949   -1.331
-retenue_regle                          False        False            False      False          False             False   False    False    False
+                                           0          1            2              3               4            5
+variante                        hawk_base_3m  hawk_z_3m  hawk_dir_3m  hawk_topic_3m  hawk_spkadj_3m  hawk_all_3m
+n_mois                                   336        312          336            336             335          335
+episodes_ok_sur_4                        4.0        4.0          4.0            4.0             4.0          3.0
+couverture_lexique                     0.555      0.555        0.555          0.555           0.555        0.555
+couverture_variante                    0.555      0.555        0.677          0.677           0.677        0.677
+corr_avec_base                           1.0      0.619         0.89          0.868           0.613        0.537
+corr_residu                              0.2     -0.031        0.254          0.229           -0.03       -0.043
+ic95_bas                               0.086     -0.155        0.135          0.102          -0.172       -0.204
+ic95_haut                              0.323      0.127         0.37          0.349           0.179        0.157
+corr_var_residu_3m                     0.042      0.052        0.016          0.033           0.033         0.05
+corr_taux_futur_6m                     0.082      0.351        0.185          0.188           0.379        0.373
+corr_taux_futur_6m_2015plus            0.398      0.621        0.486          0.468           0.575        0.584
+gain_enet_full_pct                    -0.049     -0.928       -0.899         -1.147          -0.951        -1.34
+placebo_max_enet_full_pct              5.569      5.042        3.328          3.047           1.361        1.289
+gain_xgb_full_pct                     -4.498     -4.473       -5.528         -6.232          -4.426        -5.62
+placebo_max_xgb_full_pct               2.966     -0.764        0.857          1.158           1.509       -0.085
+gain_enet_post_2012_pct               -0.172     -1.299       -3.087         -3.664          -2.217       -2.756
+placebo_max_enet_post_2012_pct         7.998      4.395        5.637          5.353           1.701        1.367
+gain_xgb_post_2012_pct                -4.188     -2.464       -5.373         -5.193          -1.622       -3.551
+placebo_max_xgb_post_2012_pct          1.178      4.935        -0.67          1.537           2.475        0.571
+retenue_regle                          False      False        False          False           False        False
 
 Regle de retenue : 4/4 episodes ET IC de la correlation avec le residu excluant 0 ET gain > max des placebos.
 Attention : ~9 variantes comparees -> un 'succes' isole peut etre du hasard.
 
-=== Lexique appris (Ridge/tf-idf, entraine avant 2014-06, teste apres 2015-01) ===
-{
- "n_train": 1634,
- "n_test": 1129,
- "alpha": 0.3,
- "corr_test_learned": -0.03587375780778681,
- "corr_test_lexicon_same_speeches": 0.34980844426036317,
- "corr_test_learned_same_speeches": -0.05347931235725115,
- "corr_test_learned_2015_2021": 0.08482222265857986,
- "note": "Test 2015+ : essentiellement deux episodes (assouplissement 2015-16, resserrement 2022-23)."
-}
+=== Etude d'evenements : ton du discours vs variation du rendement 2 ans (J-1 -> J+2, pb) ===
+        ton   sous_echantillon    n  corr  pente_pb_par_unite  t_groupe_mois  p_permutation
+        net               tous 1342 0.051               0.593          1.439          0.192
+        net         directoire 1215 0.050               0.597          1.391          0.168
+        net sujet_dense (haut) 1010 0.046               0.562          1.190          0.253
+        net  sujet_dense (bas)  332 0.079               0.845          1.308          0.206
+        net        depuis 2009 1131 0.047               0.572          1.170          0.216
+    net_dir               tous 1612 0.051               0.609          1.626          0.114
+    net_dir         directoire 1469 0.050               0.625          1.586          0.092
+    net_dir sujet_dense (haut) 1110 0.050               0.647          1.473          0.094
+    net_dir  sujet_dense (bas)  502 0.050               0.527          1.018          0.265
+    net_dir        depuis 2009 1291 0.049               0.588          1.571          0.226
+net_dir_adj               tous 1612 0.054               0.727          1.866          0.072
+net_dir_adj         directoire 1469 0.058               0.795          1.926          0.054
+net_dir_adj sujet_dense (haut) 1110 0.068               0.996          1.964          0.096
+net_dir_adj  sujet_dense (bas)  502 0.031               0.346          0.638          0.469
+net_dir_adj        depuis 2009 1291 0.047               0.591          1.420          0.158
+Lecture : p_permutation < 0.05 et pente > 0 = le ton annonce une hausse des anticipations de taux.
 
 ==============================================================================
 RESUME
@@ -562,6 +583,6 @@ RESUME
   [OK] etape 6 : tests BCE (variable du modele / residu)  (code 0)
   [OK] etape 7 : politique (EPU, elections)  (code 0)
   [OK] tests variantes de l'indice BCE (hors ligne)  (code 0)
-  [OK] etape 8 : variantes de l'indice BCE (comparaison)  (code 0)
+  [OK] etape 8 : variantes de l'indice BCE, tour 2 (direction, sujet, orateur) + etude d'evenements  (code 0)
 
-Journal : /home/runner/work/euro-govt-intelligence/euro-govt-intelligence/logs/run_20261223_1245.log
+Journal : /home/runner/work/euro-govt-intelligence/euro-govt-intelligence/logs/run_20261223_1349.log
