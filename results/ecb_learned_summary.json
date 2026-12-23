@@ -1,0 +1,10 @@
+{
+ "n_train": 1634,
+ "n_test": 1129,
+ "alpha": 0.3,
+ "corr_test_learned": -0.03587375780778681,
+ "corr_test_lexicon_same_speeches": 0.34980844426036317,
+ "corr_test_learned_same_speeches": -0.05347931235725115,
+ "corr_test_learned_2015_2021": 0.08482222265857986,
+ "note": "Test 2015+ : essentiellement deux episodes (assouplissement 2015-16, resserrement 2022-23)."
+}

@@ -1,4 +1,4 @@
-Execution du 23/12/2026 12:18 - python 3.11.18
+Execution du 23/12/2026 12:45 - python 3.11.18
 
 ==============================================================================
 TESTS RENDEMENTS (HORS LIGNE)   (tests/test_yields.py)
@@ -303,14 +303,14 @@ ETAPE 3B : INDICE HAWKISH/DOVISH DES DISCOURS BCE   (pipeline/fetch_speeches.py)
 ==============================================================================
 2855 discours charges (1999-01-14 -> 2026-11-30)
 Discours notes (>=3 expressions) : 1517 / 2855
-            n_speeches  n_terms  hawk_net  hawk_net_3m
-month                                                 
-2026-07-01           2     16.0     0.250       -0.020
-2026-08-01           3     17.0    -1.000       -0.345
-2026-09-01           4     44.0     0.182       -0.189
-2026-10-01           7     46.0    -0.043       -0.287
-2026-11-01           8    117.0    -0.265       -0.042
-2026-12-01           0      NaN       NaN       -0.154
+            n_speeches  n_terms  hawk_net  hawk_net_spk  hawk_net_3m  hawk_base_3m  hawk_spk_3m  hawk_centred_3m  hawk_z_3m  hawk_spk_z_3m  hawk_surprise_3m  pol_3m  risk_3m  frag_3m
+month                                                                                                                                                                                 
+2026-07-01           3     16.0     0.250         0.250       -0.020        -0.020       -0.020            0.175      0.603          0.603             0.354   0.441    0.741    0.513
+2026-08-01           3     17.0    -1.000        -1.000       -0.345        -0.345       -0.345           -0.160     -0.559         -0.559            -0.026   0.487    1.067    0.990
+2026-09-01           9     44.0     0.182         0.182       -0.189        -0.189       -0.189           -0.010     -0.035         -0.035             0.124   0.753    0.925    0.943
+2026-10-01          13     46.0    -0.043        -0.031       -0.287        -0.287       -0.283           -0.116     -0.426         -0.411             0.001   0.610    0.946    1.070
+2026-11-01          10    117.0    -0.265        -0.292       -0.042        -0.042       -0.047            0.122      0.465          0.446             0.241   0.403    0.669    0.625
+2026-12-01           0      NaN       NaN           NaN       -0.154        -0.154       -0.162            0.003      0.010         -0.019             0.099   0.261    0.715    0.649
 
 Moyenne 1999-2026 de l'indice : -0.363  (0 = neutre, +1 = tres faucon, -1 = tres colombe)
   OK        2011 : hausses de taux (Trichet)           moyenne -0.124  (attendu plus faucon que la moyenne)
@@ -463,6 +463,87 @@ tous 645       -0.019    -0.116      0.094
         9  8.724 7.452  0.438   0.516    prevues
 
 ==============================================================================
+TESTS VARIANTES DE L'INDICE BCE (HORS LIGNE)   (tests/test_ecb_variants.py)
+==============================================================================
+ok  - encodage : 'Vujčić' reparé
+ok  - texte deja correct inchange
+ok  - poids orateur : Lagarde x3
+ok  - poids orateur : accents et co-orateurs
+ok  - poids orateur : gouverneur national x1
+ok  - pas de faux positif sur 'Plane'
+ok  - colonnes de notation presentes
+ok  - axe risques separe de l'axe politique
+ok  - fragmentation comptee
+ok  - variante hawk_net_3m presente
+ok  - variante hawk_base_3m presente
+ok  - variante hawk_spk_3m presente
+ok  - variante hawk_centred_3m presente
+ok  - variante hawk_z_3m presente
+ok  - variante hawk_spk_z_3m presente
+ok  - variante hawk_surprise_3m presente
+ok  - variante pol_3m presente
+ok  - variante risk_3m presente
+ok  - variante frag_3m presente
+ok  - colonne historique = base
+ok  - hawk_centred_3m : le futur ne change pas le passe
+ok  - hawk_z_3m : le futur ne change pas le passe
+ok  - hawk_spk_z_3m : le futur ne change pas le passe
+ok  - hawk_surprise_3m : le futur ne change pas le passe
+ok  - centrage : moyenne proche de 0
+
+25 tests OK
+
+==============================================================================
+ETAPE 8 : VARIANTES DE L'INDICE BCE (COMPARAISON)   (models/ecb_variants_test.py)
+==============================================================================
+  hawk_base_3m       fait
+  hawk_spk_3m        fait
+  hawk_centred_3m    fait
+  hawk_z_3m          fait
+  hawk_spk_z_3m      fait
+  hawk_surprise_3m   fait
+  pol_3m             fait
+  risk_3m            fait
+  frag_3m            fait
+
+=== Variantes de l'indice BCE (memes criteres pour toutes) ===
+                                           0            1                2          3              4                 5       6        7        8
+variante                        hawk_base_3m  hawk_spk_3m  hawk_centred_3m  hawk_z_3m  hawk_spk_z_3m  hawk_surprise_3m  pol_3m  risk_3m  frag_3m
+n_mois                                   336          336              312        312            312               330     336      336      336
+episodes_ok_sur_4                        4.0          4.0              4.0        4.0            4.0               3.0     4.0      NaN      NaN
+corr_avec_base                           1.0        0.999            0.726      0.619          0.628              0.55    0.92   -0.467   -0.276
+corr_residu                              0.2        0.204           -0.046     -0.031         -0.022            -0.068   0.236   -0.248   -0.176
+ic95_bas                               0.086        0.088           -0.168     -0.155         -0.145              -0.2    0.12   -0.355   -0.275
+ic95_haut                              0.323        0.329            0.111      0.127          0.133             0.129   0.347   -0.086   -0.063
+corr_var_residu_3m                     0.042        0.042             0.06      0.052          0.054             0.109   0.024    0.007   -0.043
+corr_taux_futur_6m                     0.082        0.082            0.285      0.351           0.35             0.244   0.085    0.087    0.058
+corr_taux_futur_6m_2015plus            0.398        0.398            0.576      0.621          0.621             0.558    0.39    0.067     0.26
+gain_enet_full_pct                    -0.049       -0.011           -0.881     -0.928         -1.003             0.177   1.635     1.01    0.759
+placebo_max_enet_full_pct              5.569        5.708            2.499      5.042          4.985            -0.008   4.058    1.519    1.261
+gain_xgb_full_pct                     -4.498       -4.608           -5.377     -4.473         -4.694             -3.77  -6.572   -1.476   -3.064
+placebo_max_xgb_full_pct               2.966        3.175           -0.598     -0.764         -1.132            -2.811   1.842    -4.24   -3.303
+gain_enet_post_2012_pct               -0.172         0.01           -1.287     -1.299          -1.35            -0.543   3.836    0.744    1.009
+placebo_max_enet_post_2012_pct         7.998        8.009            0.087      4.395          4.293             0.232   5.917    3.384    2.792
+gain_xgb_post_2012_pct                -4.188       -3.635           -3.037     -2.464         -2.396             -2.32  -6.166   -3.756   -2.742
+placebo_max_xgb_post_2012_pct          1.178        1.587            0.578      4.935          4.153            -3.605   0.993   -2.949   -1.331
+retenue_regle                          False        False            False      False          False             False   False    False    False
+
+Regle de retenue : 4/4 episodes ET IC de la correlation avec le residu excluant 0 ET gain > max des placebos.
+Attention : ~9 variantes comparees -> un 'succes' isole peut etre du hasard.
+
+=== Lexique appris (Ridge/tf-idf, entraine avant 2014-06, teste apres 2015-01) ===
+{
+ "n_train": 1634,
+ "n_test": 1129,
+ "alpha": 0.3,
+ "corr_test_learned": -0.03587375780778681,
+ "corr_test_lexicon_same_speeches": 0.34980844426036317,
+ "corr_test_learned_same_speeches": -0.05347931235725115,
+ "corr_test_learned_2015_2021": 0.08482222265857986,
+ "note": "Test 2015+ : essentiellement deux episodes (assouplissement 2015-16, resserrement 2022-23)."
+}
+
+==============================================================================
 RESUME
 ==============================================================================
   [OK] tests rendements (hors ligne)  (code 0)
@@ -480,5 +561,7 @@ RESUME
   [OK] etape 5 : SHAP et coefficients  (code 0)
   [OK] etape 6 : tests BCE (variable du modele / residu)  (code 0)
   [OK] etape 7 : politique (EPU, elections)  (code 0)
+  [OK] tests variantes de l'indice BCE (hors ligne)  (code 0)
+  [OK] etape 8 : variantes de l'indice BCE (comparaison)  (code 0)
 
-Journal : /home/runner/work/euro-govt-intelligence/euro-govt-intelligence/logs/run_20261223_1218.log
+Journal : /home/runner/work/euro-govt-intelligence/euro-govt-intelligence/logs/run_20261223_1245.log
