@@ -157,6 +157,11 @@ ecb = read(PROC / "ecb_sentiment_monthly.csv", parse_dates=["month"])
 spc = read(PROC / "ecb_speeches_scored.csv", parse_dates=["date"])
 ecbA = read(RES / "ecb_tests.csv")
 ecbB = read(RES / "ecb_residual_corr.csv")
+ecbV = read(RES / "ecb_variants.csv")
+try:
+    ecbL = json.load(open(RES / "ecb_learned_summary.json"))
+except Exception:  # noqa: BLE001
+    ecbL = None
 epu = read(PROC / "epu_monthly.csv", parse_dates=["month"])
 elec = read(ROOT / "data" / "elections.csv", parse_dates=["date"])
 sd_ = read(PROC / "stress_daily.csv", parse_dates=["date"])
@@ -506,29 +511,79 @@ with tab6:
     else:
         E = ecb.set_index("month")["hawk_net_3m"].dropna()
         mu, sg = E.mean(), E.std()
+        Z = ecb.set_index("month")["hawk_z_3m"].dropna() if "hawk_z_3m" in ecb else pd.Series(dtype=float)
         Et = E[E.index <= t]
         cur = Et.iloc[-1] if len(Et) else np.nan
+        Zt = Z[Z.index <= t]
         if not np.isnan(cur):
-            zc = (cur - mu) / sg
+            zc = Zt.iloc[-1] if len(Zt) else (cur - mu) / sg
             lab = "🦅 rather hawkish" if zc > 0.5 else ("🕊️ rather dovish" if zc < -0.5 else "⚖️ neutral")
             c1, c2 = st.columns([1, 2])
-            c1.metric(f"Tone in {fm(Et.index[-1])}", lab, help="3-month average, compared with the average since 1999.")
-            c2.markdown(f"Index **{cur:+.2f}** (from −1 very dovish to +1 very hawkish), versus an average of {mu:+.2f} since 1999. "
-                        f"{'The ECB is speaking more firmly than usual: it stresses the inflation risk.' if zc > 0.5 else ('The ECB is speaking more softly than usual: it stresses support for the economy.' if zc < -0.5 else 'The tone is close to its historical average.')}")
+            c1.metric(f"Tone in {fm(Et.index[-1])}", lab, help="3-month average, compared with the ECB's own usual tone over the previous 5 years.")
+            c2.markdown(f"Raw index **{cur:+.2f}** (−1 very dovish, +1 very hawkish). Compared with the ECB's **usual tone of the past 5 years** it is "
+                        f"**{zc:+.1f} standard deviations** from normal. The raw scale leans dovish (average {mu:+.2f} since 1999), "
+                        "so the useful reading is *relative to the usual level*. "
+                        f"{'The ECB is speaking more firmly than usual: it stresses the inflation risk.' if zc > 0.5 else ('The ECB is speaking more softly than usual: it stresses support for the economy.' if zc < -0.5 else 'The tone is close to its recent norm.')}")
+        view = st.radio("Chart", ["Compared with usual level (recommended)", "Raw index"], horizontal=True, key="ecb_view") if len(Z) else "Raw index"
+        rel = view.startswith("Compared")
+        Y = Z if rel else E
         figE = go.Figure()
-        figE.add_trace(go.Scatter(x=E.index, y=E.values, line=dict(color=FONT, width=2), name="Index (3-month average)",
+        figE.add_trace(go.Scatter(x=Y.index, y=Y.values, line=dict(color=FONT, width=2), name="Index (3-month average)",
                                   hovertemplate="%{y:+.2f}"))
-        figE.add_hline(y=mu, line=dict(color="#888888", dash="dot", width=1))
-        for a, b, name in [("2011-03-01", "2011-07-31", "2011 hikes"), ("2012-07-01", "2012-10-31", "Whatever it takes"),
-                           ("2015-01-01", "2016-06-30", "QE"), ("2022-06-01", "2023-09-30", "2022-23 tightening")]:
+        figE.add_hline(y=0 if rel else mu, line=dict(color="#888888", dash="dot", width=1))
+        for i_, (a, b, name) in enumerate([("2011-03-01", "2011-07-31", "2011 hikes"), ("2012-07-01", "2012-10-31", "Whatever it takes"),
+                                           ("2015-01-01", "2016-06-30", "QE"), ("2022-06-01", "2023-09-30", "2022-23 tightening")]):
             figE.add_vrect(x0=a, x1=b, fillcolor="rgba(128,128,128,0.13)", line_width=0)
-            figE.add_annotation(x=a, y=1.0, yref="y domain", text=name, showarrow=False, xanchor="left", yanchor="top",
+            figE.add_annotation(x=a, y=1.0 - 0.09 * (i_ % 2), yref="y domain", text=name, showarrow=False, xanchor="left", yanchor="top",
                                 font=dict(size=10, color="#888888"))
-        figE.add_vline(x=t, line=dict(color="#257de0", width=1.5, dash="dot"))
+        if Y.index.min() <= t <= Y.index.max():
+            figE.add_vline(x=t, line=dict(color="#257de0", width=1.5, dash="dot"))
         base_layout(figE, 330)
-        figE.update_layout(showlegend=False, yaxis_title="← dovish · hawkish →")
+        figE.update_xaxes(range=[Y.index.min(), Y.index.max()])
+        figE.update_layout(showlegend=False, yaxis_title=("← dovish than usual · hawkish than usual →" if rel else "← dovish · hawkish →"))
         st.plotly_chart(figE, width="stretch")
-        st.caption("Grey dotted line: average since 1999. Grey areas: well-known episodes used as a check (the index should sit on the right side there).")
+        st.caption(("Zero = the ECB's usual tone over the previous 5 years (computed with past data only). " if rel else
+                    "Grey dotted line: average since 1999. ") +
+                   "Grey areas: well-known episodes used as a check (the index should sit on the right side there).")
+
+        # --- what drives the tone: phrases over the last 3 months
+        st.markdown("#### Which phrases drive the tone?")
+        win = spc[(spc.date <= t + pd.offsets.MonthEnd(0)) & (spc.date > t + pd.offsets.MonthEnd(0) - pd.DateOffset(months=3))]
+        cnt = {}
+        for ts in win["top_terms"].dropna():
+            for part in str(ts).split("; "):
+                part = part.strip()
+                if len(part) > 3 and part[0] in "+-" and " x" in part:
+                    ph, n = part[1:].rsplit(" x", 1)
+                    cnt[(ph, part[0])] = cnt.get((ph, part[0]), 0) + int(n)
+        if cnt:
+            P_ = pd.DataFrame([(k[0], k[1], v) for k, v in cnt.items()], columns=["phrase", "sign", "n"])
+            hk = P_[P_.sign == "+"].nlargest(6, "n").iloc[::-1]
+            dv = P_[P_.sign == "-"].nlargest(6, "n").iloc[::-1]
+            g1, g2 = st.columns(2)
+            for gcol, dd, ttl, colr in ((g1, hk, "🦅 Hawkish phrases", "#d64545"), (g2, dv, "🕊️ Dovish phrases", "#257de0")):
+                with gcol:
+                    st.markdown(f"**{ttl}**")
+                    fg = go.Figure(go.Bar(y=dd.phrase, x=dd.n, orientation="h", marker_color=colr, text=dd.n, textposition="outside"))
+                    base_layout(fg, 230)
+                    fg.update_layout(hovermode="closest", showlegend=False, xaxis=dict(visible=False))
+                    st.plotly_chart(fg, width="stretch", key=f"phr_{ttl[:6]}")
+            st.caption("Most frequent phrases in the speeches of the 3 months up to the analysis date (top 5 per speech). "
+                       "A negation flips the side: \"not accommodative\" is counted as hawkish.")
+        else:
+            st.caption("No scored speech in the 3 months before this date.")
+
+        # --- who is speaking
+        if "spk_w" in spc:
+            st.markdown("#### Who is speaking?")
+            yr = spc[(spc.date <= t + pd.offsets.MonthEnd(0)) & (spc.date > t + pd.offsets.MonthEnd(0) - pd.DateOffset(months=12))].dropna(subset=["net"])
+            if len(yr):
+                yr = yr.assign(group=np.where(yr.spk_w > 1, "Executive Board", "Other officials"))
+                tb = yr.groupby("group").agg(speeches=("net", "size"), average_tone=("net", "mean")).round(2).reset_index()
+                tb.columns = ["Speakers", "Speeches (12 months)", "Average tone"]
+                st.dataframe(tb, hide_index=True, width="stretch")
+                st.caption("The Executive Board (President, Vice-President, members) sets the line; national governors often differ. "
+                           "Weighting Board speakers 3× barely changes the index (see below), so the simple version is kept.")
 
         st.markdown("#### Latest speeches")
         last = spc[spc.date <= t + pd.offsets.MonthEnd(0)].head(8)
@@ -562,6 +617,31 @@ with tab6:
                         "common period (high inflation and rates) rather than an effect of the speeches.")
             st.caption("The \"random test\" reruns the same model with the index shifted by a random amount of time: same shape, but no real link with spreads. "
                        "Correlation is not causation: the ECB may also react to spreads.")
+        if ecbV is not None:
+            with st.expander("What else did we try to improve the indicator? (9 variants tested)"):
+                NM = {"hawk_base_3m": "Current index", "hawk_spk_3m": "Weighted by speaker (Board ×3)", "hawk_centred_3m": "Minus usual level (5 years)",
+                      "hawk_z_3m": "Standardised vs usual level", "hawk_spk_z_3m": "Speaker-weighted and standardised",
+                      "hawk_surprise_3m": "Change vs last 12 months", "pol_3m": "Policy axis only",
+                      "risk_3m": "Risk-talk intensity", "frag_3m": "Fragmentation vocabulary"}
+                V = ecbV.copy()
+                tbl = pd.DataFrame({
+                    "Variant": V.variante.map(NM),
+                    "Episodes right (of 4)": V.episodes_ok_sur_4.map(lambda x: "—" if pd.isna(x) else f"{x:.0f}"),
+                    "Link with gap to fair value": [f"{a:+.2f}  [{b:+.2f}, {c:+.2f}]" for a, b, c in zip(V.corr_residu, V.ic95_bas, V.ic95_haut)],
+                    "Link with next ECB rate move (6 m)": V.corr_taux_futur_6m.map(lambda x: "—" if pd.isna(x) else f"{x:+.2f}"),
+                    "Improves the model?": ["yes" if k else "no" for k in V.retenue_regle]})
+                st.dataframe(tbl, hide_index=True, width="stretch")
+                st.markdown("**What we learned**\n"
+                            "- **Nothing improves the spread model.** None of the 9 variants beats randomly shifted copies of itself, so the model keeps using the original index (itself weak).\n"
+                            "- **Weighting by speaker changes almost nothing** (correlation 0.999 with the original): not worth the complexity.\n"
+                            "- **Standardising removes the +0.20 link with the gap**: that link looks like a slow, shared trend (for instance, 2022 onwards combined a firmer ECB and wide gaps) rather than speeches moving spreads.\n"
+                            "- **Standardised tone looks better at announcing ECB rate moves, but only because of 2022–23.** Outside that episode the link is about zero (−0.02), so it is **not** evidence of predictive power. It is used here because it is easier to read, not because it forecasts.\n"
+                            "- **Risk-talk intensity** and **fragmentation vocabulary** are negatively linked to the gap (the ECB talks about them more when spreads are *below* fair value), with no predictive value: probably the ECB reacting to market conditions, not the reverse.")
+                if ecbL:
+                    st.markdown(f"**A data-learned vocabulary does worse than the hand-built one.** A model that learns which words precede rate moves (trained before mid-2014, tested from 2015) "
+                                f"has a correlation of {ecbL['corr_test_learned_same_speeches']:+.2f} with later rate moves, versus **{ecbL['corr_test_lexicon_same_speeches']:+.2f}** for the phrase lexicon on the same speeches. "
+                                "Its top words are dates and meeting names, i.e. it memorised the past instead of learning monetary language.")
+                st.caption("Nine variants were compared: with that many tries, one apparent success could be luck, so a variant had to beat the best random shift, pass all four episodes and have a confidence interval excluding 0.")
         with st.expander("Limits of this indicator"):
             st.markdown("- It is a **phrase counter**, not real understanding of the text: it does not detect irony or nuance.\n"
                         "- It counts what is said, not what is decided (rate decisions have their own effect).\n"
