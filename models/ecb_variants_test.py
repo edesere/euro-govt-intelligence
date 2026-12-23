@@ -46,7 +46,9 @@ VARIANTS = ["hawk_base_3m", "hawk_spk_3m", "hawk_centred_3m", "hawk_z_3m", "hawk
             "pol_3m", "risk_3m", "frag_3m"]
 EPISODES = [("2011-03-01", "2011-07-31", +1), ("2012-07-01", "2012-10-31", -1),
             ("2015-01-01", "2016-06-30", -1), ("2022-06-01", "2023-09-30", +1)]
+VARIANTS_R2 = ["hawk_base_3m", "hawk_z_3m", "hawk_dir_3m", "hawk_topic_3m", "hawk_spkadj_3m", "hawk_all_3m"]
 N_PLACEBO = 3
+YIELD2Y_URL = "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y"
 RATE_URL = "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.DFR.LEV"
 
 
@@ -150,6 +152,74 @@ def test_a(var: str, rows_base: dict):
     return out
 
 
+
+# ------------------------------------------------------------------ arbitre : rendement a 2 ans quotidien
+def load_yield_2y() -> pd.Series | None:
+    """Rendement a 2 ans AAA de la zone euro, quotidien (courbe des taux de la BCE). Cache dans data/processed."""
+    cache = PROC / "ecb_yield2y_daily.csv"
+    try:
+        try:
+            from common import http_get
+        except ImportError:
+            from pipeline.common import http_get
+        txt = http_get(YIELD2Y_URL, {"format": "csvdata", "startPeriod": "1999-01-01"}, timeout=180)
+        d = pd.read_csv(io.StringIO(txt))
+        y = pd.Series(d["OBS_VALUE"].values, index=pd.to_datetime(d["TIME_PERIOD"])).sort_index().astype(float)
+        y.rename("y2").to_csv(cache, index_label="date")
+        return y
+    except Exception as e:  # noqa: BLE001
+        print(f"Rendement 2 ans : telechargement impossible ({str(e)[:80]}) ; essai du cache.")
+    if cache.exists():
+        return pd.read_csv(cache, index_col=0, parse_dates=True)["y2"]
+    return None
+
+
+def _cluster_t(x, y, groups):
+    """Pente de y sur x et t robuste (erreurs groupees par mois)."""
+    x = np.asarray(x, float); y = np.asarray(y, float)
+    xc = x - x.mean(); yc = y - y.mean()
+    b = (xc * yc).sum() / (xc ** 2).sum()
+    e = yc - b * xc
+    df = pd.DataFrame({"s": xc * e, "g": groups}).groupby("g")["s"].sum()
+    se = np.sqrt((df ** 2).sum()) / (xc ** 2).sum()
+    return float(b), float(b / se) if se > 0 else np.nan
+
+
+def event_study(S: pd.DataFrame, y2: pd.Series, n_perm: int = 500):
+    """Le ton d'un discours annonce-t-il le mouvement du rendement a 2 ans (anticipations de taux) dans les 2 jours suivants ?
+    Variation = rendement a J+2 - rendement a J-1 (en pb). Pente et t groupes par mois ; p-value par permutation du ton
+    au sein de chaque annee (meme saison, meme volatilite, aucun lien reel)."""
+    days = y2.dropna().index
+    pos = days.searchsorted(S["date"].values, side="left")        # premier jour de cotation >= date du discours
+    ok = (pos >= 1) & (pos + 2 < len(days))
+    S = S.loc[ok].copy()
+    pos = pos[ok]
+    vals = y2.dropna().values
+    S["dy"] = (vals[pos + 2] - vals[pos - 1]) * 100
+    S["month"] = S["date"].dt.to_period("M").astype(str)
+    S["year"] = S["date"].dt.year
+    rng = np.random.default_rng(0)
+    rows = []
+    subsets = {"tous": S.index == S.index, "directoire": S["spk_w"] > 1, "sujet_dense (haut)": S["mp_dens"] >= S["mp_dens"].median(),
+               "sujet_dense (bas)": S["mp_dens"] < S["mp_dens"].median(), "depuis 2009": S["date"] >= "2009-01-01"}
+    for tone in ("net", "net_dir", "net_dir_adj"):
+        for name, mask in subsets.items():
+            D = S[np.asarray(mask)].dropna(subset=[tone, "dy"])
+            if len(D) < 80:
+                continue
+            b, t = _cluster_t(D[tone], D["dy"], D["month"])
+            r = float(np.corrcoef(D[tone], D["dy"])[0, 1])
+            cnt = 0
+            for _ in range(n_perm):
+                sh = D.groupby("year")[tone].transform(lambda z: rng.permutation(z.values))
+                if abs(np.corrcoef(sh, D["dy"])[0, 1]) >= abs(r):
+                    cnt += 1
+            rows.append(dict(ton=tone, sous_echantillon=name, n=len(D), corr=r, pente_pb_par_unite=b, t_groupe_mois=t,
+                             p_permutation=(cnt + 1) / (n_perm + 1)))
+    R = pd.DataFrame(rows)
+    R.to_csv(RES / "ecb_event_study.csv", index=False)
+    return R
+
 # ------------------------------------------------------------------ lexique appris
 def learned_lexicon(texts: pd.DataFrame, rate: pd.Series | None, S: pd.DataFrame):
     if texts is None or rate is None:
@@ -197,9 +267,10 @@ def learned_lexicon(texts: pd.DataFrame, rate: pd.Series | None, S: pd.DataFrame
 
 
 # ------------------------------------------------------------------ principal
-def main(quick: bool = False):
+def main(quick: bool = False, round_: int = 1):
+    VARS = VARIANTS_R2 if round_ == 2 else VARIANTS
     M = pd.read_csv(PROC / "ecb_sentiment_monthly.csv", index_col=0, parse_dates=True)
-    miss = [v for v in VARIANTS if v not in M.columns]
+    miss = [v for v in VARS if v not in M.columns]
     if miss:
         print("Variantes absentes (relancer fetch_speeches) :", miss)
         return
@@ -208,10 +279,12 @@ def main(quick: bool = False):
     fut_rate = (rate.shift(-6) - rate) if rate is not None else None
     base_cache = {}
     rows = []
-    for v in VARIANTS:
+    for v in VARS:
         x = M[v]
         row = dict(variante=v, n_mois=int(x.notna().sum()),
                    episodes_ok_sur_4=episodes_ok(x) if v not in ("risk_3m", "frag_3m") else np.nan,
+                   couverture_lexique=float(M["pct_scored_lex"].mean()) if "pct_scored_lex" in M else np.nan,
+                   couverture_variante=float(M["pct_scored_dir"].mean()) if ("pct_scored_dir" in M and v.startswith("hawk_") and v not in ("hawk_base_3m", "hawk_z_3m")) else (float(M["pct_scored_lex"].mean()) if "pct_scored_lex" in M else np.nan),
                    corr_avec_base=float(x.corr(M["hawk_base_3m"])))
         B = R.merge(x.rename("x"), left_on="month", right_index=True).dropna(subset=["x", "resid"]).sort_values("month")
         r, lo, hi, n = corr_with_ci(B["x"], B["resid"])
@@ -240,18 +313,28 @@ def main(quick: bool = False):
              (r.get("gain_enet_full_pct", np.nan) > r.get("placebo_max_enet_full_pct", np.inf))
         keep.append(bool(c1 and c2 and c3))
     T["retenue_regle"] = keep
-    T.to_csv(RES / "ecb_variants.csv", index=False)
+    T.to_csv(RES / ("ecb_variants_r2.csv" if round_ == 2 else "ecb_variants.csv"), index=False)
     print("\n=== Variantes de l'indice BCE (memes criteres pour toutes) ===")
     print(T.round(3).T.to_string())
     print("\nRegle de retenue : 4/4 episodes ET IC de la correlation avec le residu excluant 0 ET gain > max des placebos.")
     print("Attention : ~9 variantes comparees -> un 'succes' isole peut etre du hasard.")
+    S = pd.read_csv(PROC / "ecb_speeches_scored.csv", parse_dates=["date"])
+    if round_ == 2:
+        y2 = load_yield_2y()
+        if y2 is None or "net_dir" not in S:
+            print("Arbitre (rendement 2 ans) indisponible.")
+        else:
+            R = event_study(S, y2)
+            print("\n=== Etude d'evenements : ton du discours vs variation du rendement 2 ans (J-1 -> J+2, pb) ===")
+            print(R.round(3).to_string(index=False))
+            print("Lecture : p_permutation < 0.05 et pente > 0 = le ton annonce une hausse des anticipations de taux.")
+        return
     # lexique appris
     texts = load_speech_texts()
-    S = pd.read_csv(PROC / "ecb_speeches_scored.csv", parse_dates=["date"])
     summ = learned_lexicon(texts, rate, S)
     print("\n=== Lexique appris (Ridge/tf-idf, entraine avant 2014-06, teste apres 2015-01) ===")
     print(json.dumps(summ, indent=1) if summ else "indisponible (textes ou taux manquants)")
 
 
 if __name__ == "__main__":
-    main(quick="--quick" in sys.argv)
+    main(quick="--quick" in sys.argv, round_=2 if "--round2" in sys.argv else 1)

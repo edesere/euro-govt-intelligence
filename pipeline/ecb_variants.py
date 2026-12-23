@@ -11,6 +11,11 @@ Variantes construites a partir des memes discours et du meme lexique (pipeline/e
   risk_3m           axe "risques et transmission" : intensite (pour 1000 mots) du discours sur la croissance, la stabilite
                     financiere, la fragmentation, la transmission (toutes ces expressions sont colombes dans le lexique)
   frag_3m           intensite du vocabulaire de fragmentation (occurrences pour 1000 mots)
+Tour 2 (regles de direction, sujet, orateur) :
+  hawk_dir_3m       lexique + regles "sujet + direction" (inflation en hausse, croissance en baisse...), discours anglais
+  hawk_topic_3m     idem, discours ponderes par la part de vocabulaire de politique monetaire (hors-sujet = peu de poids)
+  hawk_spkadj_3m    idem, ton de chaque discours moins l'habitude PASSEE de son auteur
+  hawk_all_3m       les trois ensemble
 Toutes les moyennes de reference n'utilisent que le PASSE (decalage d'un mois) : aucune information du futur.
 """
 from __future__ import annotations
@@ -23,8 +28,10 @@ import pandas as pd
 
 try:
     import ecb_lexicon as lex
+    import ecb_direction as dr_
 except ImportError:
     from pipeline import ecb_lexicon as lex
+    from pipeline import ecb_direction as dr_
 
 # Membres du Directoire de la BCE (noms de famille, sans accents) : leur parole engage l'institution
 BOARD = ["duisenberg", "trichet", "draghi", "lagarde", "noyer", "papademos", "constancio", "de guindos", "guindos",
@@ -77,7 +84,12 @@ def score_speech(text: str) -> dict:
     n_words = max(len(str(text).split()), 1)
     frag = len(FRAG_RE.findall(str(text).lower()))
     top = pd.Series([f"{'+' if e > 0 else '-'}{t}" for t, e, _ in found]).value_counts().head(5)
+    hd, dd = dr_.score_direction(text)
+    en = dr_.is_english(text)
+    tot2 = h + d + hd + dd
+    net_dir = (h + hd - d - dd) / tot2 if (tot2 >= 3 and en) else float("nan")
     return dict(hawk=h, dove=d, net=net, hp=int(hp), dp=int(dp), hr=int(hr), dr=int(dr), frag=frag, n_words=n_words,
+                hd=int(hd), dd=int(dd), net_dir=net_dir, mp_dens=dr_.mp_density(text), english=bool(en),
                 frag_per_1k=frag / n_words * 1000, top_terms="; ".join(f"{k} x{v}" for k, v in top.items()))
 
 
@@ -88,7 +100,28 @@ def score_speeches(df: pd.DataFrame) -> pd.DataFrame:
         spk = fix_mojibake(r.get("speakers", ""))
         rows.append(dict(date=r["date"], speakers=spk, title=fix_mojibake(str(r.get("title", ""))[:140]),
                          spk_w=speaker_weight(spk), **sc))
-    return pd.DataFrame(rows)
+    S = pd.DataFrame(rows)
+    S["net_dir_adj"] = _speaker_adjust(S)
+    return S
+
+
+def _speaker_adjust(S: pd.DataFrame, min_prior: int = 5) -> pd.Series:
+    """Ton du discours moins l'habitude PASSEE de son auteur (moyenne de ses discours precedents, au moins 5 ;
+    sinon moyenne de tous les discours precedents). Aucune information du futur."""
+    order = S.sort_values("date", kind="stable").index
+    key = S["speakers"].map(lambda x: _plain(str(x).split(",")[0]).strip())
+    hist, all_hist, out = {}, [], {}
+    for i in order:
+        x = S.at[i, "net_dir"]
+        h = hist.get(key[i], [])
+        if pd.notna(x):
+            ref = np.mean(h) if len(h) >= min_prior else (np.mean(all_hist) if len(all_hist) >= 20 else np.nan)
+            out[i] = x - ref if pd.notna(ref) else np.nan
+            hist.setdefault(key[i], []).append(x)
+            all_hist.append(x)
+        else:
+            out[i] = np.nan
+    return pd.Series(out).reindex(S.index)
 
 
 def _smooth(m: pd.Series) -> pd.Series:
@@ -116,6 +149,22 @@ def monthly_variants(S: pd.DataFrame) -> pd.DataFrame:
     out["hawk_net"] = (g.apply(lambda x: (x["net"] * x["w"]).sum() / x["w"].sum())).reindex(full)
     out["hawk_net_spk"] = (g.apply(lambda x: (x["net"] * x["w_spk"]).sum() / x["w_spk"].sum())).reindex(full)
     out["hawk_net_3m"] = _smooth(out["hawk_net"])                     # colonne historique, utilisee par le modele
+    out["pct_scored_lex"] = S.groupby("month").apply(lambda x: x["net"].notna().mean()).reindex(full)
+    out["pct_scored_dir"] = S.groupby("month").apply(lambda x: x["net_dir"].notna().mean()).reindex(full)
+    sd = S.dropna(subset=["net_dir"]).copy()
+    sd["w_terms"] = sd["hawk"] + sd["dove"] + sd["hd"] + sd["dd"]
+    sd["w_topic"] = sd["mp_dens"].clip(upper=sd["mp_dens"].quantile(0.99))
+
+    def wmean(col, wcol):
+        z = sd.dropna(subset=[col])
+        num = (z[col] * z[wcol]).groupby(z["month"]).sum()
+        den = z[wcol].groupby(z["month"]).sum()
+        return (num / den).reindex(full)
+
+    out["hawk_dir_3m"] = _smooth(wmean("net_dir", "w_terms"))
+    out["hawk_topic_3m"] = _smooth(wmean("net_dir", "w_topic"))
+    out["hawk_spkadj_3m"] = _smooth(wmean("net_dir_adj", "w_terms"))
+    out["hawk_all_3m"] = _smooth(wmean("net_dir_adj", "w_topic"))
     out["hawk_base_3m"] = out["hawk_net_3m"]
     out["hawk_spk_3m"] = _smooth(out["hawk_net_spk"])
 

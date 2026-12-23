@@ -27,7 +27,7 @@ def fake(n_months=120, seed=0):
     rows = []
     for d in pd.date_range("2010-01-15", periods=n_months, freq="MS") + pd.Timedelta(days=14):
         for k in range(3):
-            ph = list(rng.choice(H + D, 10)) + ["filler"] * 80
+            ph = list(rng.choice(H + D, 10)) + ["the", "of", "and", "to", "in", "a", "is", "that"] * 10
             rows.append(dict(date=d + pd.Timedelta(days=k), speakers=rng.choice(["Christine Lagarde", "Klaas Knot"]),
                              title=f"t{d:%Y%m}{k}", contents=" ".join(ph)))
     return pd.DataFrame(rows)
@@ -64,4 +64,26 @@ for c in ["hawk_centred_3m", "hawk_z_3m", "hawk_spk_z_3m", "hawk_surprise_3m"]:
     a, b = M.loc[past, c], M2.loc[past, c]
     check(f"{c} : le futur ne change pas le passe", np.allclose(a.fillna(-9), b.fillna(-9)))
 check("centrage : moyenne proche de 0", abs(M["hawk_centred_3m"].dropna().mean()) < 0.15)
+# ---- tour 2 : regles de direction, sujet, orateur
+import ecb_direction as dd  # noqa: E402
+
+check("direction : inflation en hausse = faucon", dd.score_direction("inflation has risen sharply") == (1, 0))
+check("direction : croissance en baisse = colombe", dd.score_direction("growth is slowing") == (0, 1))
+check("direction : negation inverse", dd.score_direction("inflation is not rising") == (0, 1))
+check("direction : pas de ponctuation franchie", dd.score_direction("inflation. rising") == (0, 0))
+check("direction : pas de double compte avec le lexique", dd.score_direction("high inflation") == (0, 0))
+check("langue : anglais detecte", dd.is_english("the council decided that the rates are in line with the outlook for this year"))
+check("langue : allemand ecarte", not dd.is_english("Der Rat hat beschlossen, dass die Zinsen unveraendert bleiben und wir sehen"))
+check("densite : hors sujet < sujet", dd.mp_density("payments and cards and wallets") < dd.mp_density("monetary policy and inflation and interest rates"))
+for c in ["hawk_dir_3m", "hawk_topic_3m", "hawk_spkadj_3m", "hawk_all_3m", "pct_scored_dir"]:
+    check(f"variante {c} presente", c in M.columns)
+check("couverture : regles de direction >= lexique seul", M["pct_scored_dir"].mean() >= M["pct_scored_lex"].mean() - 0.05)
+# correction par orateur : le futur ne change pas le passe
+S3 = S.copy()
+late = S3["date"] >= cut
+S3.loc[late, "net_dir"] = 1.0
+a = v._speaker_adjust(S.assign(net_dir=S["net_dir"]))
+b = v._speaker_adjust(S3)
+past_idx = S["date"] < cut
+check("correction orateur : aucun regard vers le futur", np.allclose(a[past_idx].fillna(-9), b[past_idx].fillna(-9)))
 print(f"\n{ok} tests OK")

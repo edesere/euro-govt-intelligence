@@ -34,7 +34,7 @@ STEPS = [
     ("etape 6 : tests BCE (variable du modele / residu)", ["models/ecb_test.py"]),
     ("etape 7 : politique (EPU, elections)", ["models/politics_test.py"]),
     ("tests variantes de l'indice BCE (hors ligne)", ["tests/test_ecb_variants.py"]),
-    ("etape 8 : variantes de l'indice BCE (comparaison)", ["models/ecb_variants_test.py"], 2700),
+    ("etape 8 : variantes de l'indice BCE, tour 2 (direction, sujet, orateur) + etude d'evenements", ["models/ecb_variants_test.py", "--round2"], 2700),
 ]
 
 env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
