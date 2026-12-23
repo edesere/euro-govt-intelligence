@@ -27,7 +27,7 @@ def month_start(idx):
 
 
 def load_panel(stress_col: str = STRESS_COL, start: str = "1999-01-01", with_ecb: bool = False,
-               with_epu: bool = False) -> pd.DataFrame:
+               with_epu: bool = False, ecb_col: str = "hawk_net_3m") -> pd.DataFrame:
     """Panel long : une ligne par (mois, pays). Cible = spread (pb) ; variables = ecarts pays - Allemagne
     (deja decales selon les dates de publication) + indice de stress (hors prime souveraine)."""
     y = _read("yields_monthly.csv")
@@ -45,7 +45,7 @@ def load_panel(stress_col: str = STRESS_COL, start: str = "1999-01-01", with_ecb
         if with_ecb:
             e = _read("ecb_sentiment_monthly.csv")
             e.index = month_start(e.index)
-            X["hawk"] = e["hawk_net_3m"]          # meme valeur pour les trois pays
+            X["hawk"] = e[ecb_col]          # meme valeur pour les trois pays
         if with_epu:
             u = _read("epu_monthly.csv")
             u.index = month_start(u.index)

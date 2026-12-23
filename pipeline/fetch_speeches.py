@@ -20,9 +20,11 @@ except ImportError:
 try:
     from common import PROC_DIR, http_get, save_raw
     import ecb_lexicon as lex
+    import ecb_variants as var
 except ImportError:
     from pipeline.common import PROC_DIR, http_get, save_raw
     from pipeline import ecb_lexicon as lex
+    from pipeline import ecb_variants as var
 
 URL = "https://www.ecb.europa.eu/press/key/shared/data/all_ECB_speeches.csv"
 EPISODES = [  # (libelle, debut, fin, signe attendu par rapport a la moyenne de la periode 1999-2026)
@@ -34,30 +36,13 @@ EPISODES = [  # (libelle, debut, fin, signe attendu par rapport a la moyenne de 
 
 
 def score_speeches(df: pd.DataFrame) -> pd.DataFrame:
-    rows = []
-    for _, r in df.iterrows():
-        h, d, net, found = lex.score_text(r["contents"])
-        top = pd.Series([f"{'+' if e > 0 else '-'}{t}" for t, e, _ in found]).value_counts().head(5)
-        rows.append(dict(date=r["date"], speakers=r.get("speakers", ""), title=str(r.get("title", ""))[:140],
-                         hawk=h, dove=d, net=net, n_words=len(str(r["contents"]).split()),
-                         top_terms="; ".join(f"{k} x{v}" for k, v in top.items())))
-    return pd.DataFrame(rows)
+    """Note chaque discours (lexique + poids de l'orateur + axes politique / risques + fragmentation)."""
+    return var.score_speeches(df)
 
 
 def monthly(S: pd.DataFrame) -> pd.DataFrame:
-    S = S.dropna(subset=["net"]).copy()
-    S["month"] = S["date"].dt.to_period("M").dt.to_timestamp()
-    S["w"] = S["hawk"] + S["dove"]
-    S["nw"] = S["net"] * S["w"]
-    g = S.groupby("month")
-    M = pd.DataFrame({"n_speeches": g.size(), "n_terms": g["w"].sum(), "hawk_net": g["nw"].sum() / g["w"].sum()})
-    full = pd.date_range(M.index.min(), pd.Timestamp.today().to_period("M").to_timestamp(), freq="MS")
-    M = M.reindex(full)
-    M.index.name = "month"
-    # ton le plus recent connu : moyenne mobile 3 mois des mois renseignes, reportee jusqu'a 3 mois sans discours
-    M["hawk_net_3m"] = M["hawk_net"].rolling(3, min_periods=1).mean().ffill(limit=3)
-    M["n_speeches"] = M["n_speeches"].fillna(0).astype(int)
-    return M
+    """Indice mensuel et variantes (voir pipeline/ecb_variants.py). La colonne hawk_net_3m reste l'indice historique."""
+    return var.monthly_variants(S)
 
 
 def sanity(M: pd.DataFrame):

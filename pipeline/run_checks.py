@@ -33,6 +33,8 @@ STEPS = [
     ("etape 5 : SHAP et coefficients", ["models/explain.py"]),
     ("etape 6 : tests BCE (variable du modele / residu)", ["models/ecb_test.py"]),
     ("etape 7 : politique (EPU, elections)", ["models/politics_test.py"]),
+    ("tests variantes de l'indice BCE (hors ligne)", ["tests/test_ecb_variants.py"]),
+    ("etape 8 : variantes de l'indice BCE (comparaison)", ["models/ecb_variants_test.py"], 2700),
 ]
 
 env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
@@ -44,17 +46,17 @@ with open(log_path, "w", encoding="utf-8") as log:
         log.flush()
 
     out(f"Execution du {datetime.now():%d/%m/%Y %H:%M} - python {sys.version.split()[0]}")
-    for title, args in STEPS:
+    for title, args, *opt in STEPS:
         out("\n" + "=" * 78 + f"\n{title.upper()}   ({' '.join(args)})\n" + "=" * 78)
         try:
             p = subprocess.run([sys.executable, *args], cwd=ROOT, env=env, capture_output=True,
-                               text=True, encoding="utf-8", errors="replace", timeout=900)
+                               text=True, encoding="utf-8", errors="replace", timeout=(opt[0] if opt else 900))
             out(p.stdout.rstrip())
             if p.stderr.strip():
                 out("--- erreurs ---\n" + p.stderr.rstrip())
             results.append((title, p.returncode))
         except subprocess.TimeoutExpired:
-            out("ARRET : plus de 15 minutes.")
+            out(f"ARRET : plus de {(opt[0] if opt else 900) // 60} minutes.")
             results.append((title, "timeout"))
     out("\n" + "=" * 78 + "\nRESUME\n" + "=" * 78)
     for title, rc in results:
