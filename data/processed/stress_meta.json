@@ -1,5 +1,5 @@
 {
-  "telecharge_le": "2026-12-23T14:00:42+00:00",
+  "telecharge_le": "2026-12-24T12:41:52+00:00",
   "composantes": {
     "full": [
       "premium",
@@ -14,6 +14,6 @@
       "mm"
     ]
   },
-  "derniere_date": "2026-12-22",
+  "derniere_date": "2026-12-23",
   "alertes": []
 }
