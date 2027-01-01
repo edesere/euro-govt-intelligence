@@ -1,4 +1,4 @@
-Execution du 31/12/2026 13:05 - python 3.11.18
+Execution du 01/01/2027 13:39 - python 3.11.18
 
 ==============================================================================
 TESTS RENDEMENTS (HORS LIGNE)   (tests/test_yields.py)
@@ -41,16 +41,16 @@ ok  - cles BCE reelles (nouveau CISS)
 VERIFICATION DE TOUTES LES SOURCES   (pipeline/verify_all.py)
 ==============================================================================
 
-Verification du 31/12/2026
+Verification du 01/01/2027
 
 [OK    ] BCE        Rendement 10 ans DE (IRS mensuel)
-           derniere date: 2026-11-01 | n=443 | age 60 j (seuil 70) debut 1990-01, valeurs hors plage: 0
+           derniere date: 2026-11-01 | n=443 | age 61 j (seuil 70) debut 1990-01, valeurs hors plage: 0
 [OK    ] BCE        Rendement 10 ans FR (IRS mensuel)
-           derniere date: 2026-11-01 | n=491 | age 60 j (seuil 70) debut 1986-01, valeurs hors plage: 0
+           derniere date: 2026-11-01 | n=491 | age 61 j (seuil 70) debut 1986-01, valeurs hors plage: 0
 [OK    ] BCE        Rendement 10 ans IT (IRS mensuel)
-           derniere date: 2026-11-01 | n=429 | age 60 j (seuil 70) debut 1991-03, valeurs hors plage: 0
+           derniere date: 2026-11-01 | n=429 | age 61 j (seuil 70) debut 1991-03, valeurs hors plage: 0
 [OK    ] BCE        Rendement 10 ans ES (IRS mensuel)
-           derniere date: 2026-11-01 | n=421 | age 60 j (seuil 70) debut 1991-11, valeurs hors plage: 0
+           derniere date: 2026-11-01 | n=421 | age 61 j (seuil 70) debut 1991-11, valeurs hors plage: 0
 [ECHEC ] FRED/OCDE  Rendement 10 ans DE (controle croise)
            derniere date: - | n=0 | HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=90)
 [ECHEC ] FRED/OCDE  Rendement 10 ans FR (controle croise)
@@ -60,53 +60,53 @@ Verification du 31/12/2026
 [ECHEC ] FRED/OCDE  Rendement 10 ans ES (controle croise)
            derniere date: - | n=0 | HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=90)
 [OK    ] Eurostat   Dette publique % PIB (annuel) [gov_10dd_edpt1]
-           derniere date: 2025-12-31 | n=24 | pays le moins a jour: age 365 j (seuil 800). dernier par pays: DE=2025-12, ES=2025-12, FR=2025-12, IT=2025-12
+           derniere date: 2025-12-31 | n=24 | pays le moins a jour: age 366 j (seuil 800). dernier par pays: DE=2025-12, ES=2025-12, FR=2025-12, IT=2025-12
 [OK    ] Eurostat   Deficit % PIB (annuel) [gov_10dd_edpt1]
-           derniere date: 2025-12-31 | n=24 | pays le moins a jour: age 365 j (seuil 800). dernier par pays: DE=2025-12, ES=2025-12, FR=2025-12, IT=2025-12
+           derniere date: 2025-12-31 | n=24 | pays le moins a jour: age 366 j (seuil 800). dernier par pays: DE=2025-12, ES=2025-12, FR=2025-12, IT=2025-12
 [OK    ] Eurostat   Dette publique % PIB (trimestriel) [gov_10q_ggdebt]
-           derniere date: 2026-06-30 | n=72 | pays le moins a jour: age 184 j (seuil 240). dernier par pays: DE=2026-06, ES=2026-06, FR=2026-06, IT=2026-06
+           derniere date: 2026-06-30 | n=72 | pays le moins a jour: age 185 j (seuil 240). dernier par pays: DE=2026-06, ES=2026-06, FR=2026-06, IT=2026-06
 [OK    ] Eurostat   PIB croissance trimestrielle [namq_10_gdp]
-           derniere date: 2026-09-30 | n=76 | pays le moins a jour: age 92 j (seuil 150). dernier par pays: DE=2026-09, ES=2026-09, FR=2026-09, IT=2026-09
+           derniere date: 2026-09-30 | n=76 | pays le moins a jour: age 93 j (seuil 150). dernier par pays: DE=2026-09, ES=2026-09, FR=2026-09, IT=2026-09
 [PERIME] Eurostat   Chomage mensuel [une_rt_m]
-           derniere date: 2026-10-01 | n=232 | pays le moins a jour: age 91 j (seuil 90). dernier par pays: DE=2026-10, ES=2026-10, FR=2026-10, IT=2026-10
+           derniere date: 2026-10-01 | n=232 | pays le moins a jour: age 92 j (seuil 90). dernier par pays: DE=2026-10, ES=2026-10, FR=2026-10, IT=2026-10
 [OK    ] Eurostat   Production industrielle [sts_inpr_m]
-           derniere date: 2026-10-01 | n=560 | pays le moins a jour: age 91 j (seuil 100). dernier par pays: DE=2026-10, ES=2026-10, FR=2026-10, IT=2026-10
+           derniere date: 2026-10-01 | n=560 | pays le moins a jour: age 92 j (seuil 100). dernier par pays: DE=2026-10, ES=2026-10, FR=2026-10, IT=2026-10
 [OK    ] Eurostat   HICP indice (ECOICOP 2, base 2025=100) [prc_hicp_minr]
-           derniere date: 2026-11-01 | n=236 | pays le moins a jour: age 60 j (seuil 70). dernier par pays: DE=2026-11, ES=2026-11, FR=2026-11, IT=2026-11
-[OK    ] Eurostat   ESI sentiment economique [ei_bssi_m_r2]
-           derniere date: 2026-11-01 | n=236 | pays le moins a jour: age 60 j (seuil 60). dernier par pays: DE=2026-11, ES=2026-11, FR=2026-11, IT=2026-11
+           derniere date: 2026-11-01 | n=236 | pays le moins a jour: age 61 j (seuil 70). dernier par pays: DE=2026-11, ES=2026-11, FR=2026-11, IT=2026-11
+[PERIME] Eurostat   ESI sentiment economique [ei_bssi_m_r2]
+           derniere date: 2026-11-01 | n=236 | pays le moins a jour: age 61 j (seuil 60). dernier par pays: DE=2026-11, ES=2026-11, FR=2026-11, IT=2026-11
 [OK    ] BCE        Courbe des taux zone euro 10 ans, AAA (quotidien)
-           derniere date: 2026-12-29 | n=278 | age 2 j (seuil 7)
+           derniere date: 2026-12-29 | n=277 | age 3 j (seuil 7)
 [OK    ] BCE        Courbe des taux zone euro 10 ans, tous emetteurs (quotidien)
-           derniere date: 2026-12-29 | n=278 | age 2 j (seuil 7)
+           derniere date: 2026-12-29 | n=277 | age 3 j (seuil 7)
 [OK    ] BCE        Prime tous emetteurs - AAA (bp, calculee)
-           derniere date: 2026-12-29 | n=278 | dernier: 61.3 bp ; min/max sur la periode: 33.7/71.9
+           derniere date: 2026-12-29 | n=277 | dernier: 61.3 bp ; min/max sur la periode: 33.7/71.9
 [OK    ] BCE        CISS CISS.D.DE.Z0Z.4F.EC.SOV_CIN.IDX
-           derniere date: 2026-12-25 | n=40 | age 6 j (seuil 10)
+           derniere date: 2026-12-25 | n=40 | age 7 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.DE.Z0Z.4F.EC.SS_CIN.IDX
-           derniere date: 2026-12-25 | n=40 | age 6 j (seuil 10)
+           derniere date: 2026-12-25 | n=40 | age 7 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.ES.Z0Z.4F.EC.SOV_CIN.IDX
-           derniere date: 2026-12-25 | n=40 | age 6 j (seuil 10)
+           derniere date: 2026-12-25 | n=40 | age 7 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.ES.Z0Z.4F.EC.SS_CIN.IDX
-           derniere date: 2026-12-25 | n=40 | age 6 j (seuil 10)
+           derniere date: 2026-12-25 | n=40 | age 7 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.FR.Z0Z.4F.EC.SOV_CIN.IDX
-           derniere date: 2026-12-25 | n=40 | age 6 j (seuil 10)
+           derniere date: 2026-12-25 | n=40 | age 7 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.FR.Z0Z.4F.EC.SS_CIN.IDX
-           derniere date: 2026-12-25 | n=40 | age 6 j (seuil 10)
+           derniere date: 2026-12-25 | n=40 | age 7 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.IT.Z0Z.4F.EC.SOV_CIN.IDX
-           derniere date: 2026-12-25 | n=40 | age 6 j (seuil 10)
+           derniere date: 2026-12-25 | n=40 | age 7 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.IT.Z0Z.4F.EC.SS_CIN.IDX
-           derniere date: 2026-12-25 | n=40 | age 6 j (seuil 10)
+           derniere date: 2026-12-25 | n=40 | age 7 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.U2.Z0Z.4F.EC.SOV_EWN.IDX
-           derniere date: 2026-12-25 | n=40 | age 6 j (seuil 10)
+           derniere date: 2026-12-25 | n=40 | age 7 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.U2.Z0Z.4F.EC.SOV_GDPWN.IDX
-           derniere date: 2026-12-25 | n=40 | age 6 j (seuil 10)
+           derniere date: 2026-12-25 | n=40 | age 7 j (seuil 10)
 [OK    ] BCE        CISS CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX
-           derniere date: 2026-12-25 | n=40 | age 6 j (seuil 10)
+           derniere date: 2026-12-25 | n=40 | age 7 j (seuil 10)
 [OK    ] BCE        Discours (CSV)
-           derniere date: 2026-11-30 | n=3094 | age 31 j (seuil 60) colonnes: ['date', 'speakers', 'title', 'subtitle', 'contents'] ; texte integral: oui
+           derniere date: 2026-12-21 | n=3101 | age 11 j (seuil 60) colonnes: ['date', 'speakers', 'title', 'subtitle', 'contents'] ; texte integral: oui
 
-Resume : {'OK': 26, 'ECHEC': 4, 'PERIME': 1}
+Resume : {'OK': 25, 'ECHEC': 4, 'PERIME': 2}
 Ecrit : logs/verification_donnees.csv
 
 ==============================================================================
@@ -140,38 +140,38 @@ OK    esi        [ei_bssi_m_r2] pays: ['DE', 'ES', 'FR', 'IT']
 
 === Derniere observation par variable et pays ===
       var geo derniere_periode   n      avail  age_jours statut
-   debt_a  DE       2025-12-31  31 2026-04-30        365     OK
-   debt_a  FR       2025-12-31  31 2026-04-30        365     OK
-   debt_a  IT       2025-12-31  31 2026-04-30        365     OK
-   debt_a  ES       2025-12-31  31 2026-04-30        365     OK
-deficit_a  DE       2025-12-31  31 2026-04-30        365     OK
-deficit_a  FR       2025-12-31  31 2026-04-30        365     OK
-deficit_a  IT       2025-12-31  31 2026-04-30        365     OK
-deficit_a  ES       2025-12-31  31 2026-04-30        365     OK
-   debt_q  DE       2026-06-30 106 2026-10-08        184     OK
-   debt_q  FR       2026-06-30 106 2026-10-08        184     OK
-   debt_q  IT       2026-06-30 106 2026-10-08        184     OK
-   debt_q  ES       2026-06-30 110 2026-10-08        184     OK
-  gdp_qoq  DE       2026-09-30 127 2026-11-14         92     OK
-  gdp_qoq  FR       2026-09-30 127 2026-11-14         92     OK
-  gdp_qoq  IT       2026-09-30 122 2026-11-14         92     OK
-  gdp_qoq  ES       2026-09-30 126 2026-11-14         92     OK
-    unemp  DE       2026-10-31 382 2026-12-15         61     OK
-    unemp  FR       2026-10-31 382 2026-12-15         61     OK
-    unemp  IT       2026-10-31 382 2026-12-15         61     OK
-    unemp  ES       2026-10-31 382 2026-12-15         61     OK
- hicp_yoy  DE       2026-11-30 359 2026-12-20         31     OK
- hicp_yoy  FR       2026-11-30 359 2026-12-20         31     OK
- hicp_yoy  IT       2026-11-30 359 2026-12-20         31     OK
- hicp_yoy  ES       2026-11-30 359 2026-12-20         31     OK
-   ip_yoy  DE       2026-10-31 370 2026-12-20         61     OK
-   ip_yoy  FR       2026-10-31 370 2026-12-20         61     OK
-   ip_yoy  IT       2026-10-31 370 2026-12-20         61     OK
-   ip_yoy  ES       2026-10-31 370 2026-12-20         61     OK
-      esi  DE       2026-11-30 383 2026-11-30         31     OK
-      esi  FR       2026-11-30 383 2026-11-30         31     OK
-      esi  IT       2026-11-30 382 2026-11-30         31     OK
-      esi  ES       2026-11-30 383 2026-11-30         31     OK
+   debt_a  DE       2025-12-31  31 2026-04-30        366     OK
+   debt_a  FR       2025-12-31  31 2026-04-30        366     OK
+   debt_a  IT       2025-12-31  31 2026-04-30        366     OK
+   debt_a  ES       2025-12-31  31 2026-04-30        366     OK
+deficit_a  DE       2025-12-31  31 2026-04-30        366     OK
+deficit_a  FR       2025-12-31  31 2026-04-30        366     OK
+deficit_a  IT       2025-12-31  31 2026-04-30        366     OK
+deficit_a  ES       2025-12-31  31 2026-04-30        366     OK
+   debt_q  DE       2026-06-30 106 2026-10-08        185     OK
+   debt_q  FR       2026-06-30 106 2026-10-08        185     OK
+   debt_q  IT       2026-06-30 106 2026-10-08        185     OK
+   debt_q  ES       2026-06-30 110 2026-10-08        185     OK
+  gdp_qoq  DE       2026-09-30 127 2026-11-14         93     OK
+  gdp_qoq  FR       2026-09-30 127 2026-11-14         93     OK
+  gdp_qoq  IT       2026-09-30 122 2026-11-14         93     OK
+  gdp_qoq  ES       2026-09-30 126 2026-11-14         93     OK
+    unemp  DE       2026-10-31 382 2026-12-15         62     OK
+    unemp  FR       2026-10-31 382 2026-12-15         62     OK
+    unemp  IT       2026-10-31 382 2026-12-15         62     OK
+    unemp  ES       2026-10-31 382 2026-12-15         62     OK
+ hicp_yoy  DE       2026-11-30 359 2026-12-20         32     OK
+ hicp_yoy  FR       2026-11-30 359 2026-12-20         32     OK
+ hicp_yoy  IT       2026-11-30 359 2026-12-20         32     OK
+ hicp_yoy  ES       2026-11-30 359 2026-12-20         32     OK
+   ip_yoy  DE       2026-10-31 370 2026-12-20         62     OK
+   ip_yoy  FR       2026-10-31 370 2026-12-20         62     OK
+   ip_yoy  IT       2026-10-31 370 2026-12-20         62     OK
+   ip_yoy  ES       2026-10-31 370 2026-12-20         62     OK
+      esi  DE       2026-11-30 383 2026-11-30         32     OK
+      esi  FR       2026-11-30 383 2026-11-30         32     OK
+      esi  IT       2026-11-30 382 2026-11-30         32     OK
+      esi  ES       2026-11-30 383 2026-11-30         32     OK
 
 === Valeurs manquantes depuis 1999 (colonnes de niveau) ===
 debt_q_DE    18
@@ -180,7 +180,7 @@ debt_q_IT    18
 debt_q_ES     6
 
 === Derniere ligne du panel (dernier mois) ===
-                2026-12-01
+                2027-01-01
 debt_a_DE            62.80
 debt_a_FR           115.70
 debt_a_IT           136.70
@@ -301,18 +301,18 @@ Tous les tests passent.
 ==============================================================================
 ETAPE 3B : INDICE HAWKISH/DOVISH DES DISCOURS BCE   (pipeline/fetch_speeches.py)
 ==============================================================================
-2855 discours charges (1999-01-14 -> 2026-11-30)
-Discours notes (>=3 expressions) : 1517 / 2855
+2860 discours charges (1999-01-14 -> 2026-12-09)
+Discours notes (>=3 expressions) : 1518 / 2860
             n_speeches  n_terms  hawk_net  hawk_net_spk  hawk_net_3m  pct_scored_lex  pct_scored_dir  hawk_dir_3m  hawk_topic_3m  hawk_spkadj_3m  hawk_all_3m  hawk_base_3m  hawk_spk_3m  hawk_centred_3m  hawk_z_3m  hawk_spk_z_3m  hawk_surprise_3m  pol_3m  risk_3m  frag_3m
 month                                                                                                                                                                                                                                                                          
-2026-07-01           3     16.0     0.250         0.250       -0.020           0.667           0.667        0.139          0.150           0.268        0.295        -0.020       -0.020            0.175      0.603          0.603             0.354   0.441    0.741    0.513
 2026-08-01           3     17.0    -1.000        -1.000       -0.345           1.000           1.000       -0.186         -0.130          -0.029        0.007        -0.345       -0.345           -0.160     -0.559         -0.559            -0.026   0.487    1.067    0.990
 2026-09-01           9     44.0     0.182         0.182       -0.189           0.444           0.667       -0.051         -0.028           0.118        0.126        -0.189       -0.189           -0.010     -0.035         -0.035             0.124   0.753    0.925    0.943
 2026-10-01          13     46.0    -0.043        -0.031       -0.287           0.538           0.615       -0.080         -0.065           0.104        0.094        -0.287       -0.283           -0.116     -0.426         -0.411             0.001   0.610    0.946    1.070
 2026-11-01          10    117.0    -0.265        -0.292       -0.042           0.800           0.800        0.163          0.194           0.294        0.322        -0.042       -0.047            0.122      0.465          0.446             0.241   0.403    0.669    0.625
-2026-12-01           0      NaN       NaN           NaN       -0.154             NaN             NaN        0.087          0.091           0.225        0.211        -0.154       -0.162            0.003      0.010         -0.019             0.099   0.261    0.715    0.649
+2026-12-01           5     57.0    -0.053        -0.053       -0.120           0.200           0.200        0.086          0.088           0.226        0.217        -0.120       -0.125            0.037      0.141          0.121             0.133   0.214    0.630    0.697
+2027-01-01           0      NaN       NaN           NaN       -0.159             NaN             NaN        0.005          0.041           0.158        0.181        -0.159       -0.172           -0.009     -0.034         -0.087             0.079   0.054    0.686    0.765
 
-Moyenne 1999-2026 de l'indice : -0.363  (0 = neutre, +1 = tres faucon, -1 = tres colombe)
+Moyenne 1999-2026 de l'indice : -0.362  (0 = neutre, +1 = tres faucon, -1 = tres colombe)
   OK        2011 : hausses de taux (Trichet)           moyenne -0.124  (attendu plus faucon que la moyenne)
   OK        2012 : 'whatever it takes' (Draghi)        moyenne -0.740  (attendu plus colombe que la moyenne)
   OK        2015-16 : assouplissement quantitatif      moyenne -0.707  (attendu plus colombe que la moyenne)
@@ -521,10 +521,10 @@ ETAPE 8 : VARIANTES DE L'INDICE BCE, TOUR 2 (DIRECTION, SUJET, ORATEUR) + ETUDE 
 === Variantes de l'indice BCE (memes criteres pour toutes) ===
                                            0          1            2              3               4            5
 variante                        hawk_base_3m  hawk_z_3m  hawk_dir_3m  hawk_topic_3m  hawk_spkadj_3m  hawk_all_3m
-n_mois                                   336        312          336            336             335          335
+n_mois                                   337        313          337            337             336          336
 episodes_ok_sur_4                        4.0        4.0          4.0            4.0             4.0          3.0
-couverture_lexique                     0.555      0.555        0.555          0.555           0.555        0.555
-couverture_variante                    0.555      0.555        0.677          0.677           0.677        0.677
+couverture_lexique                     0.554      0.554        0.554          0.554           0.554        0.554
+couverture_variante                    0.554      0.554        0.675          0.675           0.675        0.675
 corr_avec_base                           1.0      0.619         0.89          0.868           0.613        0.537
 corr_residu                              0.2     -0.031        0.254          0.229           -0.03       -0.043
 ic95_bas                               0.086     -0.155        0.135          0.102          -0.172       -0.204
@@ -533,13 +533,13 @@ corr_var_residu_3m                     0.042      0.052        0.016          0.
 corr_taux_futur_6m                     0.082      0.351        0.185          0.188           0.379        0.373
 corr_taux_futur_6m_2015plus            0.398      0.621        0.486          0.468           0.575        0.584
 gain_enet_full_pct                    -0.049     -0.928       -0.899         -1.147          -0.951        -1.34
-placebo_max_enet_full_pct              5.569      5.042        3.328          3.047           1.361        1.289
-gain_xgb_full_pct                     -4.498     -4.473       -5.528         -6.232          -4.426        -5.62
-placebo_max_xgb_full_pct               2.966     -0.764        0.857          1.158           1.509       -0.085
+placebo_max_enet_full_pct              5.569      5.042        3.328          3.047            1.36        1.288
+gain_xgb_full_pct                     -4.498     -4.473       -5.528         -6.232          -4.568       -5.638
+placebo_max_xgb_full_pct               2.966     -0.764        0.857          1.158           1.515       -0.054
 gain_enet_post_2012_pct               -0.172     -1.299       -3.087         -3.664          -2.217       -2.756
-placebo_max_enet_post_2012_pct         7.998      4.395        5.637          5.353           1.701        1.367
-gain_xgb_post_2012_pct                -4.188     -2.464       -5.373         -5.193          -1.622       -3.551
-placebo_max_xgb_post_2012_pct          1.178      4.935        -0.67          1.537           2.475        0.571
+placebo_max_enet_post_2012_pct         7.998      4.395        5.637          5.353           1.702        1.368
+gain_xgb_post_2012_pct                -4.188     -2.464       -5.373         -5.193          -1.916       -3.589
+placebo_max_xgb_post_2012_pct          1.178      4.935        -0.67          1.537           2.486        0.767
 retenue_regle                          False      False        False          False           False        False
 
 Regle de retenue : 4/4 episodes ET IC de la correlation avec le residu excluant 0 ET gain > max des placebos.
@@ -547,21 +547,21 @@ Attention : ~9 variantes comparees -> un 'succes' isole peut etre du hasard.
 
 === Etude d'evenements : ton du discours vs variation du rendement 2 ans (J-1 -> J+2, pb) ===
         ton   sous_echantillon    n  corr  pente_pb_par_unite  t_groupe_mois  p_permutation
-        net               tous 1342 0.051               0.593          1.439          0.192
-        net         directoire 1215 0.050               0.597          1.391          0.168
-        net sujet_dense (haut) 1010 0.046               0.562          1.190          0.253
-        net  sujet_dense (bas)  332 0.079               0.845          1.308          0.206
-        net        depuis 2009 1131 0.047               0.572          1.170          0.216
-    net_dir               tous 1612 0.051               0.609          1.626          0.114
-    net_dir         directoire 1469 0.050               0.625          1.586          0.092
-    net_dir sujet_dense (haut) 1110 0.050               0.647          1.473          0.094
-    net_dir  sujet_dense (bas)  502 0.050               0.527          1.018          0.265
-    net_dir        depuis 2009 1291 0.049               0.588          1.571          0.226
-net_dir_adj               tous 1612 0.054               0.727          1.866          0.072
-net_dir_adj         directoire 1469 0.058               0.795          1.926          0.054
-net_dir_adj sujet_dense (haut) 1110 0.068               0.996          1.964          0.096
-net_dir_adj  sujet_dense (bas)  502 0.031               0.346          0.638          0.469
-net_dir_adj        depuis 2009 1291 0.047               0.591          1.420          0.158
+        net               tous 1343 0.050               0.587          1.425          0.188
+        net         directoire 1216 0.050               0.591          1.378          0.180
+        net sujet_dense (haut) 1011 0.046               0.554          1.175          0.248
+        net  sujet_dense (bas)  332 0.079               0.845          1.308          0.204
+        net        depuis 2009 1132 0.046               0.562          1.149          0.293
+    net_dir               tous 1613 0.050               0.605          1.617          0.098
+    net_dir         directoire 1470 0.050               0.622          1.577          0.106
+    net_dir sujet_dense (haut) 1111 0.050               0.641          1.461          0.088
+    net_dir  sujet_dense (bas)  502 0.050               0.527          1.018          0.261
+    net_dir        depuis 2009 1292 0.048               0.581          1.551          0.253
+net_dir_adj               tous 1613 0.054               0.723          1.856          0.064
+net_dir_adj         directoire 1470 0.058               0.791          1.916          0.058
+net_dir_adj sujet_dense (haut) 1111 0.067               0.989          1.951          0.082
+net_dir_adj  sujet_dense (bas)  502 0.031               0.346          0.638          0.497
+net_dir_adj        depuis 2009 1292 0.047               0.585          1.407          0.192
 Lecture : p_permutation < 0.05 et pente > 0 = le ton annonce une hausse des anticipations de taux.
 
 ==============================================================================
@@ -585,4 +585,4 @@ RESUME
   [OK] tests variantes de l'indice BCE (hors ligne)  (code 0)
   [OK] etape 8 : variantes de l'indice BCE, tour 2 (direction, sujet, orateur) + etude d'evenements  (code 0)
 
-Journal : /home/runner/work/euro-govt-intelligence/euro-govt-intelligence/logs/run_20261231_1305.log
+Journal : /home/runner/work/euro-govt-intelligence/euro-govt-intelligence/logs/run_20270101_1339.log
